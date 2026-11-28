@@ -1,28 +1,30 @@
-import { HashRouter, Routes, Route } from "react-router-dom";
-
-function Placeholder({ name }: { name: string }) {
-  return (
-    <div style={{ padding: "100px 20px", maxWidth: 1060, margin: "0 auto" }}>
-      <h1>{name}</h1>
-      <p style={{ color: "var(--ink-2)", marginTop: 8 }}>
-        This page will be built in the next phase.
-      </p>
-    </div>
-  );
-}
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
+import Layout from "./components/Layout";
+import PageTransition from "./components/PageTransition";
+import Home from "./pages/Home";
+import Arena from "./pages/Arena";
+import Hub from "./pages/Hub";
+import Studio from "./pages/Studio";
+import Progress from "./pages/Progress";
+import Stage from "./pages/Stage";
 
 export default function App() {
   return (
     <HashRouter>
-      <Routes>
-        <Route path="/" element={<Placeholder name="Home" />} />
-        <Route path="/arena" element={<Placeholder name="Exams" />} />
-        <Route path="/hub/:examId" element={<Placeholder name="Exam Hub" />} />
-        <Route path="/studio" element={<Placeholder name="Drills & Warm-ups" />} />
-        <Route path="/vocab" element={<Placeholder name="Vocabulary" />} />
-        <Route path="/progress" element={<Placeholder name="Progress" />} />
-        <Route path="/play/:slug" element={<Placeholder name="Stage" />} />
-      </Routes>
+      <Layout>
+        <PageTransition>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/arena" element={<Arena />} />
+            <Route path="/hub/:examId" element={<Hub />} />
+            <Route path="/studio" element={<Studio initialSection="all" />} />
+            <Route path="/vocab" element={<Studio initialSection="vocab" />} />
+            <Route path="/progress" element={<Progress />} />
+            <Route path="/play/:slug" element={<Stage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </PageTransition>
+      </Layout>
     </HashRouter>
   );
 }
