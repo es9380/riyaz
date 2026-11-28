@@ -45,25 +45,32 @@ export default function ExamCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.38, delay: index * 0.055, ease: [0.22, 0.9, 0.3, 1] }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.42, delay: index * 0.06, ease: [0.22, 0.9, 0.3, 1] }}
+      style={{ height: "100%" }}
     >
       <Link
         ref={ref}
-        className="exam-row"
+        className="exam-card"
         to={`/hub/${spec.id}`}
         onMouseMove={onMouseMove}
       >
-        <span className="er-index num" aria-hidden="true">
-          {String(index + 1).padStart(2, "0")}
-        </span>
+        <div className="ec-top">
+          <span className="ec-index num" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span className="ec-count num">
+            {mocksTried}
+            <span className="ec-total">/{totalMocks}</span>
+          </span>
+        </div>
 
-        <span className="er-body">
-          <span className="er-name">{spec.name}</span>
-          {showPosts && spec.posts && <span className="er-meta">{spec.posts}</span>}
-          <span className="er-chips">
+        <div className="ec-body">
+          <h3 className="ec-name">{spec.name}</h3>
+          {showPosts && spec.posts && <p className="ec-meta">{spec.posts}</p>}
+          <div className="ec-chips">
             <span className="chip">
               <Icon name="clock" size={12} /> {spec.durationMin} min
             </span>
@@ -84,19 +91,20 @@ export default function ExamCard({
                 <Icon name="check" size={12} /> {passedCount} passed
               </span>
             )}
-          </span>
-        </span>
+          </div>
+        </div>
 
-        <span className="er-side">
-          <span className="er-count num">
-            {mocksTried}
-            <span className="er-total">/{totalMocks}</span>
+        <div className="ec-foot">
+          <div className="ec-meter-wrap">
+            <span className="mini-meter ec-meter" aria-hidden="true">
+              <i className="fill-accent" style={{ width: `${pct}%` }} />
+            </span>
+            <span className="label">{pct}% completed</span>
+          </div>
+          <span className="ec-cta">
+            Open Hub <Icon name="arrowRight" size={14} />
           </span>
-          <span className="mini-meter er-meter" aria-hidden="true">
-            <i className="fill-accent" style={{ width: `${pct}%` }} />
-          </span>
-          <span className="label er-done-lbl">Mocks done</span>
-        </span>
+        </div>
       </Link>
     </motion.div>
   );

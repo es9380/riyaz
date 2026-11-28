@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 
 interface BentoTileProps {
@@ -21,7 +21,7 @@ export default function BentoTile({
   children,
 }: BentoTileProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const inView = useInView(ref, { once: true, amount: 0.25 });
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {
@@ -43,13 +43,22 @@ export default function BentoTile({
     return () => cancelAnimationFrame(raf);
   }, [inView, value]);
 
+  const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
   return (
     <motion.div
       ref={ref}
-      className="today-cell"
+      className="today-cell spotlight-tile"
+      onMouseMove={onMouseMove}
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.4, delay, ease: [0.22, 0.9, 0.3, 1] }}
     >
       <div className="readout">

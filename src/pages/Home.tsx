@@ -8,6 +8,7 @@ import * as stats from "core/stats.js";
 import { useExamId } from "../state";
 import { Icon } from "../components/Icon";
 import PracticeSheet from "../components/PracticeSheet";
+import ExamSpecPreview from "../components/ExamSpecPreview";
 import SegmentedControl from "../components/SegmentedControl";
 import BentoTile from "../components/BentoTile";
 import GoalRing from "../components/GoalRing";
@@ -177,6 +178,7 @@ export default function Home() {
   const days = buildDays(hist);
   const weekMin = days.reduce((s, d) => s + d.minutes, 0);
   const activeExamStats = examBestStats(hist, examId);
+  const activeExamTotal = COUNTS.mocks[examId as keyof typeof COUNTS.mocks] || 0;
 
   let readyPct = 0;
   try {
@@ -198,65 +200,78 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      {/* ——— Hero ——— */}
+      {/* ——— Hero Split Showcase ——— */}
       <section className="hero-minimal">
-        <div className="hero-eyebrow-wrap">
-          <motion.span
-            className="fact-pill"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 0.9, 0.3, 1] }}
-          >
-            <Icon name="target" size={14} />
-            {totalMocks} Mocks · {COUNTS.drills} Drills · {COUNTS.warmups} Warm-ups
-          </motion.span>
-        </div>
+        <div className="hero-grid">
+          <div className="hero-left">
+            <motion.span
+              className="fact-pill"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 0.9, 0.3, 1] }}
+            >
+              <Icon name="sparkle" size={14} />
+              {totalMocks} Official Mocks · {COUNTS.drills} Drills · {COUNTS.warmups} Warm-ups
+            </motion.span>
 
-        <motion.h1
-          className="hero-title"
-          initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.6, delay: 0.06, ease: [0.22, 0.9, 0.3, 1] }}
-        >
-          Practice like it’s the real exam.
-        </motion.h1>
+            <motion.h1
+              className="hero-title"
+              initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.6, delay: 0.06, ease: [0.22, 0.9, 0.3, 1] }}
+            >
+              Practice like it’s the real exam.
+            </motion.h1>
 
-        <motion.p
-          className="hero-lede"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 0.9, 0.3, 1] }}
-        >
-          Official rules, exact timers, and honest mistake scoring for Delhi Police HCM, SSC
-          CHSL, CGL DEST, and RRB NTPC.
-        </motion.p>
+            <motion.p
+              className="hero-lede"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 0.9, 0.3, 1] }}
+            >
+              Exam-true timers, word-aligned mistake scoring, and focused daily practice for
+              Delhi Police HCM, SSC CHSL, CGL DEST &amp; RRB NTPC.
+            </motion.p>
 
-        <motion.div
-          className="hero-actions-bar"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 0.9, 0.3, 1] }}
-        >
-          <div className="hero-ctas">
-            <Link className="btn btn-primary btn-lg" to={`/hub/${examId}`}>
-              <Icon name="play" size={15} />
-              <span>Practise {spec.short}</span>
-            </Link>
-            <Link className="btn btn-lg" to="/studio">
-              <Icon name="bolt" size={15} />
-              <span>Quick Drills</span>
-            </Link>
+            <motion.div
+              className="hero-ctas"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 0.9, 0.3, 1] }}
+            >
+              <Link className="btn btn-primary btn-lg btn-sheen" to={`/hub/${examId}`}>
+                <Icon name="play" size={15} />
+                <span>Practise {spec.short}</span>
+              </Link>
+              <Link className="btn btn-lg" to="/studio">
+                <Icon name="bolt" size={15} />
+                <span>Quick Drills</span>
+              </Link>
+            </motion.div>
+
+            <motion.div
+              className="hero-switcher-wrap"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.22, ease: [0.22, 0.9, 0.3, 1] }}
+            >
+              <SegmentedControl
+                options={EXAM_SPECS.map((s) => ({ id: s.id, label: s.short }))}
+                value={examId}
+                onChange={setExamId}
+                layoutId="hero-exam-pill"
+                ariaLabel="Your active exam"
+              />
+            </motion.div>
           </div>
 
-          <SegmentedControl
-            options={EXAM_SPECS.map((s) => ({ id: s.id, label: s.short }))}
-            value={examId}
-            onChange={setExamId}
-            layoutId="hero-exam-pill"
-            ariaLabel="Your active exam"
-            className="hero-exam-seg"
+          <ExamSpecPreview
+            spec={spec}
+            totalMocks={activeExamTotal}
+            mocksTried={activeExamStats.mocksTried}
+            bestNet={activeExamStats.bestNet}
           />
-        </motion.div>
+        </div>
 
         <PracticeSheet
           examShort={spec.short}
@@ -342,14 +357,14 @@ export default function Home() {
             <p className="label">Recommended next</p>
             <p className="ns-title">{nextStep.title}</p>
           </div>
-          <Link className="btn btn-primary" to={nextStep.to}>
+          <Link className="btn btn-primary btn-sheen" to={nextStep.to}>
             <Icon name="arrowRight" size={15} />
             <span>{nextStep.ctaLabel}</span>
           </Link>
         </motion.div>
       </section>
 
-      {/* ——— All 4 Exams ——— */}
+      {/* ——— All 4 Exams (2x2 Bento Grid) ——— */}
       <section className="section" aria-labelledby="examsH">
         <div className="section-head">
           <h2 id="examsH">All 4 Exams</h2>
@@ -358,7 +373,7 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="exam-rows">
+        <div className="exam-grid">
           {EXAM_SPECS.map((s, idx) => {
             const st = examBestStats(hist, s.id);
             const total = COUNTS.mocks[s.id as keyof typeof COUNTS.mocks] || 0;

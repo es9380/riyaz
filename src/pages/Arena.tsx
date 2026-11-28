@@ -76,7 +76,7 @@ export default function Arena() {
         lede="Pick an exam for real-rule mocks, or paste your own text below."
       />
 
-      <div className="exam-rows" style={{ marginTop: 22 }}>
+      <div className="exam-grid" style={{ marginTop: 22 }}>
         {EXAM_SPECS.map((s, idx) => {
           const sum = examSummary(hist, s.id);
           const total = COUNTS.mocks[s.id as keyof typeof COUNTS.mocks] || 0;

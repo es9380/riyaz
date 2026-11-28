@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import * as sound from "core/sound.js";
 import { esc } from "core/util.js";
@@ -18,6 +18,12 @@ const NEIGHBOURS: Record<string, string> = {
   o: "iklp", p: "ol", q: "wa", r: "edft", s: "awedxz", t: "rfgy", u: "yhji",
   v: "cfgb", w: "qase", x: "zsdc", y: "tghu", z: "asx", " ": " ",
 };
+
+const MINI_ROWS = [
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+  ["Z", "X", "C", "V", "B", "N", "M", "SPACE"],
+];
 
 interface PracticeSheetProps {
   examShort: string;
@@ -40,6 +46,9 @@ export default function PracticeSheet({
   const wpmRef = useRef<HTMLElement>(null);
   const accRef = useRef<HTMLElement>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
+
+  const [surfaceMode, setSurfaceMode] = useState<"obsidian" | "paper">("obsidian");
+  const [activeKey, setActiveKey] = useState<{ ch: string; ok: boolean } | null>(null);
 
   const onMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current;
@@ -73,7 +82,17 @@ export default function PracticeSheet({
     let mode: "auto" | "user" = "auto";
     let timer: number | null = null;
     let idleTimer: number | null = null;
+    let keyClearTimer: number | null = null;
     let alive = true;
+
+    const flashKey = (ch: string, ok: boolean) => {
+      const normalized = ch === " " ? "SPACE" : ch.toUpperCase();
+      setActiveKey({ ch: normalized, ok });
+      if (keyClearTimer) window.clearTimeout(keyClearTimer);
+      keyClearTimer = window.setTimeout(() => {
+        if (alive) setActiveKey(null);
+      }, 160);
+    };
 
     const syncNextBtn = () => {
       if (!nextBtn) return;
@@ -180,6 +199,7 @@ export default function PracticeSheet({
         const slip = pool[Math.floor(Math.random() * pool.length)];
         errKeys++;
         typed.push({ ch: slip, ok: false });
+        flashKey(slip, false);
         render();
         timer = window.setTimeout(() => {
           if (!alive || mode !== "auto") return;
@@ -194,6 +214,7 @@ export default function PracticeSheet({
         return;
       }
       typed.push({ ch: want, ok: true });
+      flashKey(want, true);
       render();
       timer = window.setTimeout(autoStep, 52 + Math.random() * 78);
     };
@@ -220,7 +241,7 @@ export default function PracticeSheet({
       if (mode === "auto") return;
       mode = "auto";
       if (stateEl) stateEl.textContent = "Live demo";
-      if (hintEl) hintEl.textContent = "Click the paper and type — hands control back after 12s idle.";
+      if (hintEl) hintEl.textContent = "Click the surface and type — hands control back after 12s idle.";
       nextLine(false);
       autoStep();
     };
@@ -272,6 +293,7 @@ export default function PracticeSheet({
         keys++;
         if (!ok) errKeys++;
         typed.push({ ch: e.key, ok });
+        flashKey(e.key, ok);
         sound.playKey(ok, e.key === " ");
         render();
       }
@@ -291,12 +313,13 @@ export default function PracticeSheet({
       if (accEl) accEl.textContent = "98%";
     } else {
       render();
-      timer = window.setTimeout(autoStep, 360);
+      timer = window.setTimeout(autoStep, 320);
     }
 
     return () => {
       alive = false;
       stopTimers();
+      if (keyClearTimer) window.clearTimeout(keyClearTimer);
       if (nextBtn) {
         nextBtn.removeEventListener("mousedown", onNextMouseDown);
         nextBtn.removeEventListener("click", onNextClick);
@@ -311,18 +334,21 @@ export default function PracticeSheet({
   return (
     <motion.div
       ref={cardRef}
-      className="demo"
-      aria-label="Live typing demo — a practice sheet"
+      className={`demo demo-${surfaceMode}`}
+      aria-label="Live typing demo — interactive practice console"
       onMouseMove={onMouseMove}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.16, ease: [0.22, 0.9, 0.3, 1] }}
+      transition={{ duration: 0.55, delay: 0.2, ease: [0.22, 0.9, 0.3, 1] }}
     >
+      <div className="demo-border-beam" aria-hidden="true" />
+
       <div className="sheet-top">
         <span className="sheet-top-title">
           <span className="sheet-seal" aria-hidden="true" />
-          {examShort} — Practice Sheet
+          {examShort} — Practice Console
         </span>
+
         <span className="sheet-top-fields" aria-hidden="true">
           <span>
             Time <b>{durationMin} min</b>
@@ -334,6 +360,23 @@ export default function PracticeSheet({
             <b>{ruleLabel}</b>
           </span>
         </span>
+
+        <div className="sheet-surface-toggle" role="group" aria-label="Demo surface theme">
+          <button
+            type="button"
+            aria-pressed={surfaceMode === "obsidian"}
+            onClick={() => setSurfaceMode("obsidian")}
+          >
+            Glass
+          </button>
+          <button
+            type="button"
+            aria-pressed={surfaceMode === "paper"}
+            onClick={() => setSurfaceMode("paper")}
+          >
+            Paper
+          </button>
+        </div>
       </div>
 
       <div
@@ -346,6 +389,26 @@ export default function PracticeSheet({
         <p ref={lineRef} className="demo-line" />
       </div>
 
+      <div className="demo-kbd-strip" aria-hidden="true">
+        {MINI_ROWS.map((row, ri) => (
+          <div key={ri} className="demo-kbd-row">
+            {row.map((k) => {
+              const hit = activeKey && activeKey.ch === k;
+              return (
+                <span
+                  key={k}
+                  className={`demo-key${k === "SPACE" ? " wide" : ""}${
+                    hit ? (activeKey.ok ? " hit-ok" : " hit-bad") : ""
+                  }`}
+                >
+                  {k === "SPACE" ? "SPACE" : k}
+                </span>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
       <div className="sheet-foot">
         <span className="demo-state">
           <span className="pulse" aria-hidden="true" />
@@ -354,7 +417,7 @@ export default function PracticeSheet({
           </span>
         </span>
         <span ref={hintRef} className="demo-hint">
-          Click the paper and type — hands control back after 12s idle.
+          Click the surface and type — hands control back after 12s idle.
         </span>
         <button ref={nextBtnRef} className="demo-next-btn" type="button" hidden>
           Next line →
