@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { COUNTS } from "data/counts.js";
@@ -7,6 +7,7 @@ import * as store from "core/store.js";
 import * as stats from "core/stats.js";
 import { useExamId } from "../state";
 import { Icon } from "../components/Icon";
+import ParticleGlobe from "../components/ParticleGlobe";
 import PracticeSheet from "../components/PracticeSheet";
 import ExamSpecPreview from "../components/ExamSpecPreview";
 import SegmentedControl from "../components/SegmentedControl";
@@ -160,6 +161,7 @@ const FAQ_ITEMS = [
 ];
 
 export default function Home() {
+  const heroRef = useRef<HTMLElement>(null);
   const [examId, setExamId] = useExamId();
   const [goal, setGoal] = useState(() => Math.max(1, store.goal() || 2));
   const [hist] = useState<HistoryEntry[]>(() => store.history());
@@ -201,7 +203,8 @@ export default function Home() {
   return (
     <div className="home-page">
       {/* ——— Hero Split Showcase ——— */}
-      <section className="hero-minimal">
+      <section ref={heroRef} className="hero-minimal">
+        <ParticleGlobe hostRef={heroRef} />
         <div className="hero-grid">
           <div className="hero-left">
             <motion.span

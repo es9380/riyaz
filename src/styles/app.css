@@ -281,9 +281,30 @@ body {
   z-index: 1;
 }
 
-/* ——— Editorial Split Hero + Live Spec Preview ——— */
+/* ——— Editorial Split Hero + Rotating Particle Globe + Live Spec Preview ——— */
 .hero-minimal {
+  position: relative;
   padding: 18px 0 8px;
+}
+
+.hero-globe {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: min(560px, 84%);
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+:root[data-theme="light"] .hero-globe {
+  opacity: 0.72;
+}
+
+.hero-grid,
+.hero-minimal > .demo {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-grid {
