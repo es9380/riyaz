@@ -197,6 +197,7 @@ body {
   border-radius: var(--radius-pill);
   background: var(--accent);
   box-shadow: 0 2px 14px color-mix(in srgb, var(--accent) 36%, transparent);
+  pointer-events: none;
   z-index: 0;
 }
 
@@ -206,6 +207,7 @@ body {
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   border: 1px solid var(--line);
+  pointer-events: none;
   z-index: 0;
 }
 
