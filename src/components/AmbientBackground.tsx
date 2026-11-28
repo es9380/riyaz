@@ -10,7 +10,7 @@ const AURORA_FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uResolution;
 uniform float uTime;
-uniform vec3 uStops[3];
+uniform vec3 uStops[4];
 uniform vec3 uPointer;
 uniform float uLightMode;
 out vec4 outColor;
@@ -62,11 +62,13 @@ vec3 toSrgb(vec3 c) {
 }
 
 vec3 ramp(float t) {
-  float x = clamp(t, 0.0, 1.0) * 2.0;
-  int i = int(min(floor(x), 1.0));
+  float x = clamp(t, 0.0, 1.0) * 3.0;
+  int i = int(min(floor(x), 2.0));
   float f = smoothstep(0.0, 1.0, x - float(i));
   vec3 lch = mix(uStops[i], uStops[i + 1], f);
-  lch.x = mix(lch.x, min(lch.x, 0.68), uLightMode);
+  /* In light mode keep chroma rich & slightly deeper so silk ribbons stand out cleanly */
+  lch.x = mix(lch.x, lch.x * 0.86, uLightMode);
+  lch.y = mix(lch.y, lch.y * 1.18, uLightMode);
   return toSrgb(oklabToLinear(vec3(lch.x, lch.y * cos(lch.z), lch.y * sin(lch.z))));
 }
 
@@ -76,28 +78,29 @@ void main() {
   float u = frag.x / uResolution.x;
   float X = (frag.x - uResolution.x * 0.5) / uResolution.y;
   float t = uTime;
-  float reach = uPointer.z * exp(-pow((X - uPointer.x) / 0.42, 2.0));
+  float reach = uPointer.z * exp(-pow((X - uPointer.x) / 0.45, 2.0));
 
   vec3 glow = vec3(0.0);
   float cover = 0.0;
-  for (int k = 0; k < 2; k++) {
+  for (int k = 0; k < 3; k++) {
     float layer = float(k);
-    float seed = layer * 14.3;
-    float pace = t * (1.0 - layer * 0.22);
-    float warp = snoise(vec2(X * 0.48 + pace * 0.02 + seed, pace * 0.05 + seed));
-    float wave = snoise(vec2(X * 0.8 + warp * 0.35 - pace * 0.03 + seed, pace * 0.07 - seed)) * 0.72
-      + snoise(vec2(X * 1.6 + warp * 0.5 + pace * 0.04 - seed, pace * 0.1 + seed * 0.5)) * 0.28;
-    float hem = 0.56 + layer * 0.08 + wave * 0.16 + reach * 0.09 * (layer < 0.5 ? 1.0 : 0.45);
+    float seed = layer * 13.7;
+    float pace = t * (0.95 - layer * 0.22);
+    float warp = snoise(vec2(X * 0.45 + pace * 0.025 + seed, pace * 0.055 + seed));
+    float wave = snoise(vec2(X * 0.78 + warp * 0.38 - pace * 0.032 + seed, pace * 0.075 - seed)) * 0.7
+      + snoise(vec2(X * 1.55 + warp * 0.5 + pace * 0.045 - seed, pace * 0.1 + seed * 0.5)) * 0.3;
+    float hem = 0.46 + layer * 0.11 + wave * 0.19 + reach * 0.11 * (layer < 0.5 ? 1.0 : 0.45);
     float rise = hem - y;
-    float body = pow(smootherstep(-0.18, 0.36, rise), 1.75);
-    float lobes = 0.84 + 0.16 * snoise(vec2(X * 0.9 - pace * 0.025 + seed, y * 0.3 + pace * 0.04));
-    float alpha = clamp(body * lobes * (layer < 0.5 ? 0.82 : 0.34), 0.0, 1.0);
-    vec3 tint = ramp(u + 0.06 * sin(pace * 0.08 + layer * 2.1) + layer * 0.12);
+    float body = pow(smootherstep(-0.24, 0.38, rise), 1.6);
+    float lobes = 0.82 + 0.18 * snoise(vec2(X * 0.92 - pace * 0.028 + seed, y * 0.35 + pace * 0.04));
+    float w = layer < 0.5 ? 0.85 : (layer < 1.5 ? 0.45 : 0.24);
+    float alpha = clamp(body * lobes * w, 0.0, 1.0);
+    vec3 tint = ramp(u + 0.08 * sin(pace * 0.09 + layer * 1.9) + layer * 0.16);
     glow = 1.0 - (1.0 - glow) * (1.0 - tint * alpha);
     cover = 1.0 - (1.0 - cover) * (1.0 - alpha);
   }
 
-  float strength = mix(0.72, 0.45, uLightMode);
+  float strength = mix(0.86, 0.62, uLightMode);
   glow *= strength;
   cover *= strength;
   outColor = vec4(glow, clamp(cover, 0.0, 1.0));
@@ -141,7 +144,7 @@ export default function AmbientBackground() {
       const nx = (e.clientX / window.innerWidth) * 100;
       const ny = (e.clientY / window.innerHeight) * 100;
       pointerX = (e.clientX - window.innerWidth * 0.5) / window.innerHeight;
-      targetStr = 0.65;
+      targetStr = 0.75;
       if (!rafCss) {
         rafCss = requestAnimationFrame(() => {
           rafCss = 0;
@@ -187,7 +190,7 @@ export default function AmbientBackground() {
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const stops = ["#5b46e8", "#d97706", "#ffb020"].map(hexToOklab);
+    const stops = ["#4338ca", "#7c3aed", "#d97706", "#ffb020"].map(hexToOklab);
     gl.uniform3fv(U("uStops"), new Float32Array(stops.flat()));
 
     const applyTheme = () => {

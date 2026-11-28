@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { useLocation } from "react-router-dom";
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
@@ -12,22 +12,20 @@ export default function PageTransition({ children }: { children: React.ReactNode
     }
   }, [pathname, isStage]);
 
-  /* Typing stage owns its own DOM (#view) and geometry — never wrap it in an exit animation. */
+  /* Typing stage owns its own DOM (#view) and geometry — never wrap it. */
   if (isStage) {
     return <>{children}</>;
   }
 
+  /* Instant mount on route change (no exit delay blocking rapid clicks between tabs). */
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.2, ease: [0.22, 0.9, 0.3, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={pathname}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 0.9, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
   );
 }

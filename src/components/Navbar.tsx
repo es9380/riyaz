@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { Icon, IconName } from "./Icon";
@@ -32,6 +33,15 @@ export function activeNavKey(pathname: string): string {
   return "home";
 }
 
+function preloadRoute(key: string) {
+  if (key === "studio" || key === "vocab") {
+    import("data/warmups.js").catch(() => {});
+    import("data/drills.js").catch(() => {});
+  } else if (key === "arena") {
+    import("data/exams.js").catch(() => {});
+  }
+}
+
 interface NavbarProps {
   drawerOpen: boolean;
   onNavigate?: () => void;
@@ -40,15 +50,18 @@ interface NavbarProps {
 export default function Navbar({ drawerOpen, onNavigate }: NavbarProps) {
   const { pathname } = useLocation();
   const activeKey = activeNavKey(pathname);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
   return (
     <nav
       className={`main-nav${drawerOpen ? " open" : ""}`}
       id="mainNav"
       aria-label="Main"
+      onMouseLeave={() => setHoveredKey(null)}
     >
       {NAV_ITEMS.map((item) => {
         const isActive = item.key === activeKey;
+        const isHovered = item.key === hoveredKey && !isActive;
         return (
           <NavLink
             key={item.key}
@@ -56,8 +69,21 @@ export default function Navbar({ drawerOpen, onNavigate }: NavbarProps) {
             data-nav={item.key}
             aria-current={isActive ? "page" : undefined}
             onClick={onNavigate}
+            onMouseEnter={() => {
+              setHoveredKey(item.key);
+              preloadRoute(item.key);
+            }}
+            onFocus={() => preloadRoute(item.key)}
             className="nav-link-pill"
           >
+            {isHovered && (
+              <motion.span
+                className="nav-hover-bg"
+                layoutId="nav-hover-pill"
+                transition={{ type: "spring", stiffness: 500, damping: 36 }}
+                aria-hidden="true"
+              />
+            )}
             {isActive && (
               <motion.span
                 className="nav-pill-bg"
@@ -66,10 +92,16 @@ export default function Navbar({ drawerOpen, onNavigate }: NavbarProps) {
                 aria-hidden="true"
               />
             )}
-            <span className="nav-pill-inner">
+            <motion.span
+              className="nav-pill-inner"
+              animate={{
+                y: hoveredKey === item.key && !isActive ? -1 : 0,
+              }}
+              transition={{ type: "spring", stiffness: 460, damping: 24 }}
+            >
               <Icon name={item.icon} size={15} className="nav-ico" />
               <span>{item.label}</span>
-            </span>
+            </motion.span>
           </NavLink>
         );
       })}

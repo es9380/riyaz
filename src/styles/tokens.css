@@ -65,29 +65,29 @@
   --focus-ring: #ffc65c;
 }
 
-/* ——— Light: Answer-Sheet White ——— */
+/* ——— Light: Crisp Alabaster & Indigo Paper ——— */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f4fb;
-  --bg-raise: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #e8eaf7;
-  --ink: #14163a;
-  --ink-2: #4b4f7a;
-  --ink-3: #8186ad;
-  --line: rgba(21, 34, 56, 0.13);
-  --line-strong: rgba(21, 34, 56, 0.27);
+  --bg: #eef1fb;
+  --bg-raise: #f9faff;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-2: #e4e8f8;
+  --ink: #121538;
+  --ink-2: #434873;
+  --ink-3: #6e749e;
+  --line: rgba(28, 35, 86, 0.11);
+  --line-strong: rgba(28, 35, 86, 0.22);
   --accent: #d97706;
   --accent-strong: #b45309;
   --accent-ink: #ffffff;
-  --accent-dim: rgba(217, 119, 6, 0.11);
+  --accent-dim: rgba(217, 119, 6, 0.12);
   --ok: #0a7d55;
   --bad: #c8283b;
   --bad-dim: rgba(194, 59, 71, 0.09);
   --sheet-bg: #ffffff;
   --sheet-ink: #15183a;
   --sheet-line: #d9dee8;
-  --shadow: 0 16px 36px rgba(21, 34, 56, 0.14);
-  --shadow-soft: 0 4px 16px rgba(21, 34, 56, 0.09);
+  --shadow: 0 20px 48px -18px rgba(24, 32, 86, 0.18);
+  --shadow-soft: 0 8px 24px -10px rgba(24, 32, 86, 0.12);
   --focus-ring: #b45309;
 }
