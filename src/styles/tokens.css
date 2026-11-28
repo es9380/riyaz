@@ -1,0 +1,93 @@
+/* Riyaz — design tokens. (Plan: DESIGN.md)
+   The daily register: midnight-ink dark, answer-sheet light. One accent —
+   Answer Green — spent only on actions, progress and success. Serif lives
+   on the paper sheet only. */
+
+:root {
+  --header-h: 60px;
+  --page-max: 1060px;
+  --stage-max: 880px;
+
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+
+  --fs-hero: clamp(2.6rem, 6.4vw, 4.4rem);
+  --fs-h1: clamp(1.9rem, 4vw, 2.7rem);
+  --fs-h2: 1.35rem;
+  --fs-h3: 1.05rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-micro: 0.72rem;
+  --fs-readout: clamp(1.9rem, 4.5vw, 2.6rem);
+
+  --radius: 12px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --dur: 160ms;
+
+  /* Aliases consumed by core/engine.js's injected stage styles — mapping
+     the engine's variable names onto this design system. */
+  --muted: var(--ink-2);
+  --error: var(--bad);
+  --font-sheet: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  /* Green that stays legible ON the paper sheet (both themes). */
+  --sheet-accent: #b45309;
+}
+
+/* ——— Dark: Midnight Ink ——— */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0b17;
+  --bg-raise: #12142a;
+  --surface: #15182f;
+  --surface-2: #1e2242;
+  --ink: #f1f2fb;
+  --ink-2: #a5a9c9;
+  --ink-3: #6d7299;
+  --line: rgba(220, 224, 255, 0.09);
+  --line-strong: rgba(220, 224, 255, 0.22);
+  --accent: #ffb020;
+  --accent-strong: #ffc65c;
+  --accent-ink: #1d1300;
+  --accent-dim: rgba(255, 176, 32, 0.15);
+  --ok: #3ddc97;
+  --bad: #ff6b7a;
+  --bad-dim: rgba(242, 118, 123, 0.13);
+  --sheet-bg: #fbfbff;
+  --sheet-ink: #15183a;
+  --sheet-line: #d9dee8;
+  --shadow: 0 16px 40px rgba(2, 6, 16, 0.55);
+  --shadow-soft: 0 4px 18px rgba(2, 6, 16, 0.4);
+  --focus-ring: #ffc65c;
+}
+
+/* ——— Light: Answer-Sheet White ——— */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f4fb;
+  --bg-raise: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #e8eaf7;
+  --ink: #14163a;
+  --ink-2: #4b4f7a;
+  --ink-3: #8186ad;
+  --line: rgba(21, 34, 56, 0.13);
+  --line-strong: rgba(21, 34, 56, 0.27);
+  --accent: #d97706;
+  --accent-strong: #b45309;
+  --accent-ink: #ffffff;
+  --accent-dim: rgba(217, 119, 6, 0.11);
+  --ok: #0a7d55;
+  --bad: #c8283b;
+  --bad-dim: rgba(194, 59, 71, 0.09);
+  --sheet-bg: #ffffff;
+  --sheet-ink: #15183a;
+  --sheet-line: #d9dee8;
+  --shadow: 0 16px 36px rgba(21, 34, 56, 0.14);
+  --shadow-soft: 0 4px 16px rgba(21, 34, 56, 0.09);
+  --focus-ring: #b45309;
+}
