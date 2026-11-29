@@ -9,13 +9,14 @@ import { useExamId } from "../state";
 import { Icon } from "../components/Icon";
 import ParticleGlobe from "../components/ParticleGlobe";
 import PracticeSheet from "../components/PracticeSheet";
-import ExamSpecPreview from "../components/ExamSpecPreview";
 import SegmentedControl from "../components/SegmentedControl";
 import BentoTile from "../components/BentoTile";
 import GoalRing from "../components/GoalRing";
 import WeekBars, { DayEntry } from "../components/WeekBars";
-import ExamCard from "../components/ExamCard";
 import FaqAccordion from "../components/FaqAccordion";
+import RotatingTagline from "../components/RotatingTagline";
+import CountUpStrip from "../components/CountUpStrip";
+import BentoExams from "../components/BentoExams";
 
 interface HistoryEntry {
   ts?: string;
@@ -173,14 +174,11 @@ export default function Home() {
   }, []);
 
   const spec = specOf(examId) || EXAM_SPECS[0];
-  const totalMocks =
-    COUNTS.mocks.hcm + COUNTS.mocks.chsl + COUNTS.mocks.cgl + COUNTS.mocks.rrb;
   const todayCount = hist.filter((h) => sameDay(h.ts, Date.now()) && !h.incomplete).length;
   const streak = calcStreak(hist);
   const days = buildDays(hist);
   const weekMin = days.reduce((s, d) => s + d.minutes, 0);
   const activeExamStats = examBestStats(hist, examId);
-  const activeExamTotal = COUNTS.mocks[examId as keyof typeof COUNTS.mocks] || 0;
 
   let readyPct = 0;
   try {
@@ -202,77 +200,70 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      {/* ——— Hero Split Showcase ——— */}
-      <section ref={heroRef} className="hero-minimal">
+      {/* ——— Hero: centred refined-v2 (aurora + particle globe backdrop
+          from AmbientBackground / ParticleGlobe, centred rotating
+          tagline, shiny-sweep CTA, exam-wise count-up strip) ——— */}
+      <section ref={heroRef} className="hero-v2">
         <ParticleGlobe hostRef={heroRef} />
-        <div className="hero-grid">
-          <div className="hero-left">
-            <motion.span
-              className="fact-pill"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 0.9, 0.3, 1] }}
-            >
-              <Icon name="sparkle" size={14} />
-              {totalMocks} Official Mocks · {COUNTS.drills} Drills · {COUNTS.warmups} Warm-ups
-            </motion.span>
+        <div className="hero-v2-inner">
+          <motion.span
+            className="hero-pill"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 0.9, 0.3, 1] }}
+          >
+            Typing practice for government exams
+          </motion.span>
 
-            <motion.h1
-              className="hero-title"
-              initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.6, delay: 0.06, ease: [0.22, 0.9, 0.3, 1] }}
-            >
-              Practice like it’s the real exam.
-            </motion.h1>
+          <RotatingTagline />
 
-            <motion.p
-              className="hero-lede"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 0.9, 0.3, 1] }}
-            >
-              Exam-true timers, word-aligned mistake scoring, and focused daily practice for
-              Delhi Police HCM, SSC CHSL, CGL DEST &amp; RRB NTPC.
-            </motion.p>
+          <motion.p
+            className="hero-sub"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 0.9, 0.3, 1] }}
+          >
+            Official exam rules, exact timers, and honest mistake scoring.
+          </motion.p>
 
-            <motion.div
-              className="hero-ctas"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 0.9, 0.3, 1] }}
-            >
-              <Link className="btn btn-primary btn-lg btn-sheen" to={`/hub/${examId}`}>
-                <Icon name="play" size={15} />
-                <span>Practise {spec.short}</span>
-              </Link>
-              <Link className="btn btn-lg" to="/studio">
-                <Icon name="bolt" size={15} />
-                <span>Quick Drills</span>
-              </Link>
-            </motion.div>
+          <motion.div
+            className="hero-ctas hero-ctas-centre"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 0.9, 0.3, 1] }}
+          >
+            <Link className="btn btn-primary btn-lg btn-shine-sweep" to={`/hub/${examId}`}>
+              <Icon name="play" size={15} />
+              <span>Start a mock test</span>
+            </Link>
+            <Link className="btn btn-lg" to="/progress">
+              <Icon name="chart" size={15} />
+              <span>See your results</span>
+            </Link>
+          </motion.div>
 
-            <motion.div
-              className="hero-switcher-wrap"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.22, ease: [0.22, 0.9, 0.3, 1] }}
-            >
-              <SegmentedControl
-                options={EXAM_SPECS.map((s) => ({ id: s.id, label: s.short }))}
-                value={examId}
-                onChange={setExamId}
-                layoutId="hero-exam-pill"
-                ariaLabel="Your active exam"
-              />
-            </motion.div>
-          </div>
+          <motion.div
+            className="hero-switcher-wrap hero-switcher-centre"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.22, ease: [0.22, 0.9, 0.3, 1] }}
+          >
+            <SegmentedControl
+              options={EXAM_SPECS.map((s) => ({ id: s.id, label: s.short }))}
+              value={examId}
+              onChange={setExamId}
+              layoutId="hero-exam-pill"
+              ariaLabel="Your active exam"
+            />
+          </motion.div>
 
-          <ExamSpecPreview
-            spec={spec}
-            totalMocks={activeExamTotal}
-            mocksTried={activeExamStats.mocksTried}
-            bestNet={activeExamStats.bestNet}
+          <CountUpStrip
+            items={[
+              { to: COUNTS.mocks.hcm, label: "Delhi Police HCM mocks" },
+              { to: COUNTS.mocks.chsl, label: "SSC CHSL mocks" },
+              { to: COUNTS.mocks.cgl, label: "SSC CGL DEST mocks" },
+              { to: COUNTS.mocks.rrb, label: "Railways · RRB NTPC mocks" },
+            ]}
           />
         </div>
 
@@ -367,30 +358,17 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* ——— All 4 Exams (2x2 Bento Grid) ——— */}
+      {/* ——— Exams bento grid (21st.dev #26645 design contract) ——— */}
       <section className="section" aria-labelledby="examsH">
-        <div className="section-head">
-          <h2 id="examsH">All 4 Exams</h2>
+        <BentoExams
+          statsByExam={Object.fromEntries(
+            EXAM_SPECS.map((s) => [s.id, examBestStats(hist, s.id)])
+          )}
+        />
+        <div className="bento-foot-link">
           <Link className="link-btn" to="/arena">
             Custom text test →
           </Link>
-        </div>
-
-        <div className="exam-grid">
-          {EXAM_SPECS.map((s, idx) => {
-            const st = examBestStats(hist, s.id);
-            const total = COUNTS.mocks[s.id as keyof typeof COUNTS.mocks] || 0;
-            return (
-              <ExamCard
-                key={s.id}
-                spec={s}
-                index={idx}
-                mocksTried={st.mocksTried}
-                totalMocks={total}
-                bestNet={st.bestNet}
-              />
-            );
-          })}
         </div>
       </section>
 
@@ -398,6 +376,7 @@ export default function Home() {
       <section className="section faq-section" aria-labelledby="faqH">
         <div className="section-head">
           <h2 id="faqH">Questions, answered</h2>
+          <span className="aside">The things every aspirant asks before their first mock.</span>
         </div>
         <FaqAccordion items={FAQ_ITEMS} />
       </section>
