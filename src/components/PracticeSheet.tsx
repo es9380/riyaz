@@ -3,13 +3,23 @@ import { motion } from "motion/react";
 import * as sound from "core/sound.js";
 import { esc } from "core/util.js";
 
-const DEMO_LINES = [
-  "The quick brown fox jumps over the lazy dog near the river bank.",
-  "Accuracy first, then speed — clean typing earns the marks band.",
-  "She sells fresh flowers at the market every Sunday morning.",
-  "Practice a little every day and the speed takes care of itself.",
-  "The committee approved the new plan after a long discussion.",
-  "Good posture and relaxed fingers keep the rhythm steady.",
+/* Live demo sheet — logic ported faithfully from the approved
+   refined-v2 demo (itself adapted from the production mountDemo):
+   - auto-types a passage while idle ("auto" mode)
+   - a real user typing takes over ("user" mode): correct/incorrect
+     character marking, live WPM + accuracy, cumulative across lines
+   - 12s of no typing resumes the auto-demo
+   - mobile: tapping the sheet focuses the hidden input so the
+     keyboard opens, and each keystroke registers EXACTLY ONCE —
+     focus is re-asserted after the browser's deferred native focus
+     on touch, and the hidden input's keydown stops propagation so
+     it is never also handled by the sheet body's keydown listener.
+   Passages below are the demo's own passages, verbatim. */
+
+const PASSAGES = [
+  "I wake up early in the morning each day. I wash my face and brush my teeth first. Then I drink a glass of warm water slowly. I go for a short walk near my home. The fresh air makes me feel calm and fresh. I come back home and take a quick bath.",
+  "There is a small park in our colony. It is close to my home and easy to reach. Green grass grows all over the park ground. Tall trees stand in a row along the path. Their shade keeps the park cool in summer days.",
+  "Last week I went to the market with mother. The market is not far from our small home. We walked down the road in the cool morning. Many shops stood in a row on both sides. The shops were full of goods of all kinds.",
 ];
 
 const NEIGHBOURS: Record<string, string> = {
@@ -35,6 +45,7 @@ export default function PracticeSheet({
   const cardRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLParagraphElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const stateRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLSpanElement>(null);
   const wpmRef = useRef<HTMLElement>(null);
@@ -54,15 +65,17 @@ export default function PracticeSheet({
   useEffect(() => {
     const body = bodyRef.current;
     const lineEl = lineRef.current;
+    const input = inputRef.current;
     const stateEl = stateRef.current;
     const hintEl = hintRef.current;
     const wpmEl = wpmRef.current;
     const accEl = accRef.current;
     const nextBtn = nextBtnRef.current;
-    if (!body || !lineEl) return;
+    if (!body || !lineEl || !input) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let target = DEMO_LINES[0];
+    let lastPointerType = "";
+    let target = PASSAGES[0];
     let lineIdx = 0;
     let typed: { ch: string; ok: boolean }[] = [];
     let keys = 0;
@@ -76,15 +89,17 @@ export default function PracticeSheet({
     let timer: number | null = null;
     let idleTimer: number | null = null;
     let alive = true;
+    let lastKeyAt = 0;
 
     const syncNextBtn = () => {
       if (!nextBtn) return;
       const lineDone = mode === "user" && typed.length >= target.length;
       nextBtn.hidden = !lineDone;
-      if (lineDone && hintEl) {
-        hintEl.textContent = "Line complete — click Next line or press Enter.";
-      } else if (mode === "user" && hintEl) {
-        hintEl.textContent = "Type the line. Click away to resume demo.";
+      if (!hintEl) return;
+      if (lineDone) {
+        hintEl.textContent = "Line complete — click Next line or press Enter to keep typing.";
+      } else if (mode === "user") {
+        hintEl.textContent = "Type the line. The demo takes over again after 12s idle.";
       }
     };
 
@@ -136,7 +151,7 @@ export default function PracticeSheet({
       }
     };
 
-    const nextLine = (keepCumulative = false) => {
+    const nextLine = (keepCumulative: boolean) => {
       if (keepCumulative) {
         cumChars += typed.length;
         cumKeys += keys;
@@ -147,13 +162,43 @@ export default function PracticeSheet({
         cumErrs = 0;
         sessionStart = performance.now();
       }
-      lineIdx = (lineIdx + 1) % DEMO_LINES.length;
-      target = DEMO_LINES[lineIdx];
+      lineIdx = (lineIdx + 1) % PASSAGES.length;
+      target = PASSAGES[lineIdx];
       typed = [];
       keys = 0;
       errKeys = 0;
       startedAt = performance.now();
       render();
+    };
+
+    /* ——— focus handling (demo-faithful) ——— */
+    const isTouchInteraction = () =>
+      lastPointerType === "touch" || window.matchMedia("(pointer: coarse)").matches;
+
+    const applyFocus = () => {
+      if (isTouchInteraction()) {
+        input.focus({ preventScroll: true });
+      } else {
+        body.focus({ preventScroll: true });
+      }
+    };
+
+    const focusTarget = () => {
+      applyFocus();
+      if (isTouchInteraction()) {
+        /* Real taps: Chromium/WebKit apply their own native focus to the
+           tapped sheet body after the click handler runs, overriding the
+           input focus above. Re-assert it once the browser's deferred
+           native focus settles. Fine-pointer/desktop interactions keep
+           the single synchronous focus. */
+        window.setTimeout(applyFocus, 60);
+      }
+    };
+
+    const armIdle = () => {
+      if (reduced) return;
+      if (idleTimer) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(resume, 12000);
     };
 
     const advanceUserLine = () => {
@@ -163,11 +208,16 @@ export default function PracticeSheet({
         idleTimer = null;
       }
       nextLine(true);
-      body.focus({ preventScroll: true });
+      focusTarget();
+      armIdle();
     };
 
     const autoStep = () => {
-      if (!alive || mode !== "auto") return;
+      if (!alive || mode !== "auto" || reduced) return;
+      if (!document.body.contains(body)) {
+        alive = false;
+        return;
+      }
       if (typed.length >= target.length) {
         timer = window.setTimeout(() => {
           nextLine(false);
@@ -212,49 +262,43 @@ export default function PracticeSheet({
       cumErrs = 0;
       startedAt = performance.now();
       sessionStart = startedAt;
-      render();
       if (stateEl) stateEl.textContent = "Your turn";
-      if (hintEl) hintEl.textContent = "Type the line. Click away to resume demo.";
-      body.focus({ preventScroll: true });
+      if (hintEl) hintEl.textContent = "Type the line. The demo takes over again after 12s idle.";
+      render();
+      focusTarget();
     };
 
-    const resume = () => {
+    function resume() {
       if (mode === "auto") return;
       mode = "auto";
       if (stateEl) stateEl.textContent = "Live demo";
-      if (hintEl) hintEl.textContent = "Click anywhere on the line and type.";
+      if (hintEl) hintEl.textContent = "Watch it type — or click the sheet and type it yourself.";
       nextLine(false);
       autoStep();
-    };
-
-    const onNextMouseDown = (e: MouseEvent) => e.preventDefault();
-    const onNextClick = (e: MouseEvent) => {
-      e.stopPropagation();
-      advanceUserLine();
-    };
-    if (nextBtn) {
-      nextBtn.addEventListener("mousedown", onNextMouseDown);
-      nextBtn.addEventListener("click", onNextClick);
     }
 
-    const onBodyClick = () => takeOver();
-    const onBodyFocus = () => takeOver();
-    const onBodyBlur = (e: FocusEvent) => {
-      if (nextBtn && e.relatedTarget === nextBtn) return;
-      stopTimers();
-      idleTimer = window.setTimeout(() => {
-        if (alive) resume();
-      }, 12000);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === " ") e.preventDefault();
-      if (mode !== "user") takeOver();
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "Escape") {
-        body.blur();
-        resume();
+    const pressKey = (key: string) => {
+      if (mode !== "user") return;
+      if (key === "Backspace") {
+        typed.pop();
+        render();
+        armIdle();
         return;
       }
+      if (key.length !== 1) return;
+      if (typed.length >= target.length) return;
+      keys++;
+      const ok = key === target[typed.length];
+      if (!ok) errKeys++;
+      typed.push({ ch: key, ok });
+      sound.playKey(ok, key === " ");
+      render();
+      armIdle();
+    };
+
+    const handleKeydown = (e: KeyboardEvent) => {
+      if (e.key === " ") e.preventDefault();
+      if (mode !== "user") return;
       if (e.key === "Enter" && typed.length >= target.length) {
         e.preventDefault();
         advanceUserLine();
@@ -262,51 +306,113 @@ export default function PracticeSheet({
       }
       if (e.key === "Backspace") {
         e.preventDefault();
-        typed.pop();
-        render();
+        pressKey("Backspace");
         return;
       }
-      if (e.key.length === 1) {
-        e.preventDefault();
-        if (typed.length === 0) startedAt = performance.now();
-        if (typed.length >= target.length) return;
-        const ok = e.key === target[typed.length];
-        keys++;
-        if (!ok) errKeys++;
-        typed.push({ ch: e.key, ok });
-        sound.playKey(ok, e.key === " ");
-        render();
+      if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault();
+      lastKeyAt = performance.now();
+      pressKey(e.key);
+    };
+
+    /* ——— listeners ——— */
+    const onPointerDown = (e: PointerEvent) => {
+      lastPointerType = e.pointerType || "";
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+
+    const onNextMouseDown = (e: MouseEvent) => e.preventDefault();
+    const onNextClick = () => advanceUserLine();
+    if (nextBtn) {
+      nextBtn.addEventListener("mousedown", onNextMouseDown);
+      nextBtn.addEventListener("click", onNextClick);
+    }
+
+    const onBodyClick = () => {
+      takeOver();
+      focusTarget();
+    };
+    const onFocus = () => takeOver();
+    const onBodyKeydown = (e: KeyboardEvent) => handleKeydown(e);
+    const onInputKeydown = (e: KeyboardEvent) => {
+      /* stopPropagation: the keystroke must be handled exactly once —
+         never again by the sheet body's keydown listener. */
+      e.stopPropagation();
+      handleKeydown(e);
+    };
+    /* Mobile keyboards that don't deliver usable keydown keys. The
+       lastKeyAt guard drops the input event that follows a keydown
+       we already handled, so a keystroke still registers once. */
+    const onInput = (e: Event) => {
+      const ie = e as InputEvent;
+      if (performance.now() - lastKeyAt < 60) {
+        input.value = "";
+        return;
       }
+      if (ie.inputType === "deleteContentBackward") {
+        pressKey("Backspace");
+      } else if (ie.data) {
+        for (let i = 0; i < ie.data.length; i++) pressKey(ie.data[i]);
+      }
+      input.value = "";
+    };
+    const onBlur = () => {
+      window.setTimeout(() => {
+        if (
+          document.activeElement !== body &&
+          document.activeElement !== input &&
+          document.activeElement !== nextBtn
+        ) {
+          if (timer) {
+            window.clearTimeout(timer);
+            timer = null;
+          }
+          armIdle();
+        }
+      }, 0);
     };
 
     body.addEventListener("click", onBodyClick);
-    body.addEventListener("focus", onBodyFocus);
-    body.addEventListener("blur", onBodyBlur);
-    body.addEventListener("keydown", onKeyDown);
+    body.addEventListener("focus", onFocus);
+    body.addEventListener("keydown", onBodyKeydown);
+    body.addEventListener("blur", onBlur);
+    input.addEventListener("focus", onFocus);
+    input.addEventListener("keydown", onInputKeydown);
+    input.addEventListener("input", onInput);
+    input.addEventListener("blur", onBlur);
 
     if (reduced) {
-      for (let i = 0; i < 38 && i < target.length; i++) {
-        typed.push({ ch: target[i], ok: true });
-      }
+      /* Static demo state under reduced motion: the full line typed
+         cleanly, final metric values, typing still available. */
+      typed = target.split("").map((ch) => ({ ch, ok: true }));
+      keys = target.length;
+      errKeys = 0;
       render();
-      if (wpmEl) wpmEl.textContent = "42";
-      if (accEl) accEl.textContent = "98%";
+      if (wpmEl) wpmEl.textContent = "38";
+      if (accEl) accEl.textContent = "96%";
+      if (hintEl)
+        hintEl.textContent = "Static preview — reduced motion is on. You can still click and type.";
     } else {
       render();
-      timer = window.setTimeout(autoStep, 320);
+      autoStep();
     }
 
     return () => {
       alive = false;
       stopTimers();
+      document.removeEventListener("pointerdown", onPointerDown, true);
       if (nextBtn) {
         nextBtn.removeEventListener("mousedown", onNextMouseDown);
         nextBtn.removeEventListener("click", onNextClick);
       }
       body.removeEventListener("click", onBodyClick);
-      body.removeEventListener("focus", onBodyFocus);
-      body.removeEventListener("blur", onBodyBlur);
-      body.removeEventListener("keydown", onKeyDown);
+      body.removeEventListener("focus", onFocus);
+      body.removeEventListener("keydown", onBodyKeydown);
+      body.removeEventListener("blur", onBlur);
+      input.removeEventListener("focus", onFocus);
+      input.removeEventListener("keydown", onInputKeydown);
+      input.removeEventListener("input", onInput);
+      input.removeEventListener("blur", onBlur);
     };
   }, []);
 
@@ -325,15 +431,15 @@ export default function PracticeSheet({
       <div className="sheet-top">
         <span className="sheet-top-title">
           <span className="sheet-seal" aria-hidden="true" />
-          {examShort}
+          {examShort} — Practice Sheet
         </span>
 
         <span className="sheet-top-fields" aria-hidden="true">
           <span>
-            <b>{durationMin}m</b>
+            Time <b>{durationMin} min</b>
           </span>
           <span>
-            <b>{targetLabel}</b>
+            Target <b>{targetLabel}</b>
           </span>
           <span>
             <b>{ruleLabel}</b>
@@ -363,9 +469,20 @@ export default function PracticeSheet({
         className="demo-body"
         tabIndex={0}
         role="textbox"
-        aria-label="Typing demo. Activate to type the line yourself."
+        aria-label="Typing practice sheet — click and type"
       >
         <p ref={lineRef} className="demo-line" />
+        <input
+          ref={inputRef}
+          className="demo-hidden-input"
+          type="text"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
       </div>
 
       <div className="sheet-foot">
@@ -376,7 +493,7 @@ export default function PracticeSheet({
           </span>
         </span>
         <span ref={hintRef} className="demo-hint">
-          Click anywhere on the line and type.
+          Watch it type — or click the sheet and type it yourself.
         </span>
         <button ref={nextBtnRef} className="demo-next-btn" type="button" hidden>
           Next line →
