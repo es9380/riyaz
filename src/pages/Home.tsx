@@ -16,7 +16,8 @@ import WeekBars, { DayEntry } from "../components/WeekBars";
 import FaqAccordion from "../components/FaqAccordion";
 import RotatingTagline from "../components/RotatingTagline";
 import CountUpStrip from "../components/CountUpStrip";
-import BentoExams from "../components/BentoExams";
+import BentoFeatures from "../components/BentoFeatures";
+import TrendSpark, { TrendPoint } from "../components/TrendSpark";
 
 interface HistoryEntry {
   ts?: string;
@@ -69,9 +70,15 @@ function calcStreak(hist: HistoryEntry[]): number {
 }
 
 function buildDays(hist: HistoryEntry[]): DayEntry[] {
+  const testsOn = (ref: Date) =>
+    hist.filter((h) => sameDay(h.ts, ref) && !h.incomplete).length;
   let raw: Array<{ date?: Date; seconds?: number }> = [];
   try {
-    raw = stats.typingTimeByDay(hist) || [];
+    /* Minutes must exclude incomplete attempts, exactly like the test
+       count below: legacy typingTimeByDay sums every entry it is given,
+       so hand it the complete-only history (React-side filter only —
+       src/legacy/ is untouched). */
+    raw = stats.typingTimeByDay(hist.filter((h) => !h.incomplete)) || [];
   } catch {}
   if (raw.length) {
     return raw.slice(-7).map((d, i, arr) => {
@@ -80,6 +87,7 @@ function buildDays(hist: HistoryEntry[]): DayEntry[] {
         label: date.toLocaleDateString("en-IN", { weekday: "short" }),
         full: date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }),
         minutes: Math.round((d.seconds || 0) / 60),
+        tests: testsOn(date),
         today: i === arr.length - 1,
       };
     });
@@ -89,28 +97,40 @@ function buildDays(hist: HistoryEntry[]): DayEntry[] {
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
     const sec = hist
-      .filter((h) => sameDay(h.ts, d))
+      .filter((h) => sameDay(h.ts, d) && !h.incomplete)
       .reduce((s, h) => s + (h.durSec || (h.min || 0) * 60), 0);
     out.push({
       label: d.toLocaleDateString("en-IN", { weekday: "short" }),
       full: d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }),
       minutes: Math.round(sec / 60),
+      tests: testsOn(d),
       today: i === 0,
     });
   }
   return out;
 }
 
-function examBestStats(hist: HistoryEntry[], examId: string) {
-  const mine = hist.filter(
-    (h) => (examId === "hcm" ? !h.examId || h.examId === "hcm" : h.examId === examId) && h.mode === "mock"
-  );
-  const complete = mine.filter((h) => !h.incomplete);
-  const triedIds = new Set(complete.map((h) => h.testId).filter(Boolean));
-  const bestNet = complete.length
-    ? Math.max(...complete.map((h) => Math.round(h.net || 0)))
-    : null;
-  return { mocksTried: triedIds.size, bestNet };
+/* Overall best net WPM across finished attempts (incomplete attempts
+   excluded, exactly as the Progress page's Best Net readout does). */
+function overallBestNet(hist: HistoryEntry[]): number | null {
+  const complete = hist.filter((h) => !h.incomplete && typeof h.net === "number");
+  return complete.length ? Math.max(...complete.map((h) => Math.round(h.net || 0))) : null;
+}
+
+/* Sparkline points: finished attempts, oldest → newest, last 14 —
+   the same slice-and-reverse shape the Progress trend chart uses. */
+function buildTrend(hist: HistoryEntry[]): TrendPoint[] {
+  return [...hist]
+    .filter((h) => !h.incomplete && typeof h.net === "number" && h.ts)
+    .sort((a, b) => new Date(b.ts || 0).getTime() - new Date(a.ts || 0).getTime())
+    .slice(0, 14)
+    .reverse()
+    .map((h) => ({
+      net: Math.max(0, Math.round(h.net || 0)),
+      dateLabel:
+        h.dateStr ||
+        new Date(h.ts || "").toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+    }));
 }
 
 function getNextRecommendation(hist: HistoryEntry[], examId: string) {
@@ -178,12 +198,15 @@ export default function Home() {
   const streak = calcStreak(hist);
   const days = buildDays(hist);
   const weekMin = days.reduce((s, d) => s + d.minutes, 0);
-  const activeExamStats = examBestStats(hist, examId);
+  const bestNet = overallBestNet(hist);
+  const trendPts = buildTrend(hist);
 
   let readyPct = 0;
+  let readyN = 0;
   try {
     const r = stats.readiness(hist, examId);
     if (r && typeof r.pct === "number") readyPct = r.pct;
+    if (r && typeof r.n === "number") readyN = r.n;
   } catch {}
   const readyTier = readyPct >= 75 ? "ok" : readyPct >= 40 ? "mid" : "low";
   const nextStep = getNextRecommendation(hist, examId);
@@ -293,17 +316,70 @@ export default function Home() {
           </span>
         </div>
 
-        <div className="today-strip">
+        <div className="story-grid">
           <BentoTile
+            spanClassName="story-span-3"
             kicker={
               <>
                 <Icon name="check" size={14} /> Done today
               </>
             }
             value={todayCount}
-            sublabel={streak ? `${streak}-day streak` : "Start today"}
+            sublabel={
+              todayCount >= goal
+                ? "Daily goal met"
+                : `${goal - todayCount} to daily goal`
+            }
             delay={0}
           />
+
+          <BentoTile
+            spanClassName="story-span-3"
+            kicker={
+              <>
+                <Icon name="flame" size={14} /> Streak
+              </>
+            }
+            value={streak}
+            unit={streak === 1 ? "day" : "days"}
+            sublabel={streak ? "Keep it going" : "Start today"}
+            delay={0.05}
+          />
+
+          <BentoTile
+            spanClassName="story-span-3"
+            kicker={
+              <>
+                <Icon name="trophy" size={14} /> Best WPM
+              </>
+            }
+            value={bestNet ?? 0}
+            unit="WPM"
+            sublabel={bestNet != null ? "Fastest finished result" : "No finished test yet"}
+            delay={0.1}
+          />
+
+          <BentoTile
+            spanClassName="story-span-3"
+            kicker={
+              <>
+                <Icon name="target" size={14} /> Readiness
+              </>
+            }
+            value={readyPct}
+            unit="%"
+            valueClassName={`ready-${readyTier}`}
+            sublabel={
+              readyN > 0
+                ? `From your last ${readyN} attempt${readyN === 1 ? "" : "s"}`
+                : "No mock yet"
+            }
+            delay={0.15}
+          >
+            <div className="mini-meter" aria-hidden="true">
+              <i className={`fill-${readyTier}`} style={{ width: `${readyPct}%` }} />
+            </div>
+          </BentoTile>
 
           <GoalRing
             todayCount={todayCount}
@@ -313,28 +389,9 @@ export default function Home() {
             delay={0.05}
           />
 
-          <BentoTile
-            kicker={
-              <>
-                <Icon name="target" size={14} /> {spec.short}
-              </>
-            }
-            value={readyPct}
-            unit="%"
-            valueClassName={`ready-${readyTier}`}
-            sublabel={
-              activeExamStats.bestNet != null
-                ? `Best ${activeExamStats.bestNet} WPM`
-                : "No mock yet"
-            }
-            delay={0.1}
-          >
-            <div className="mini-meter" aria-hidden="true">
-              <i className={`fill-${readyTier}`} style={{ width: `${readyPct}%` }} />
-            </div>
-          </BentoTile>
+          <WeekBars days={days} weekMin={weekMin} delay={0.1} />
 
-          <WeekBars days={days} weekMin={weekMin} delay={0.15} />
+          <TrendSpark points={trendPts} delay={0.15} />
         </div>
 
         <motion.div
@@ -358,13 +415,9 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* ——— Exams bento grid (21st.dev #26645 design contract) ——— */}
-      <section className="section" aria-labelledby="examsH">
-        <BentoExams
-          statsByExam={Object.fromEntries(
-            EXAM_SPECS.map((s) => [s.id, examBestStats(hist, s.id)])
-          )}
-        />
+      {/* ——— Features bento grid (21st.dev #26645 design contract) ——— */}
+      <section className="section" aria-labelledby="featuresH">
+        <BentoFeatures />
         <div className="bento-foot-link">
           <Link className="link-btn" to="/arena">
             Custom text test →
