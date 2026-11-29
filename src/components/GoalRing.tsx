@@ -25,7 +25,7 @@ export default function GoalRing({
 
   return (
     <motion.div
-      className="today-cell"
+      className="today-cell story-span-4"
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}

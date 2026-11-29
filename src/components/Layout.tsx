@@ -54,12 +54,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <header className="site-header">
         <div className="header-in">
           <Link className="brand" to="/" aria-label="Riyaz — home">
-            <span className="brand-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
             Riyaz
+            <span className="brand-dot" aria-hidden="true">
+              .
+            </span>
           </Link>
 
           <Navbar drawerOpen={drawerOpen} onNavigate={() => setDrawerOpen(false)} />

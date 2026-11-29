@@ -8,6 +8,7 @@ interface BentoTileProps {
   sublabel: string;
   delay?: number;
   valueClassName?: string;
+  spanClassName?: string;
   children?: React.ReactNode;
 }
 
@@ -18,11 +19,20 @@ export default function BentoTile({
   sublabel,
   delay = 0,
   valueClassName = "",
+  spanClassName = "",
   children,
 }: BentoTileProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.25 });
-  const [display, setDisplay] = useState(value);
+  /* Start at the count-up's start value (0) so the tile never flashes its
+     final value before the animation runs; reduced motion keeps the final
+     value immediately (the effect below also re-asserts it). */
+  const [display, setDisplay] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? value
+      : 0
+  );
 
   useEffect(() => {
     if (!inView) return;
@@ -54,7 +64,7 @@ export default function BentoTile({
   return (
     <motion.div
       ref={ref}
-      className="today-cell spotlight-tile"
+      className={`today-cell spotlight-tile ${spanClassName}`}
       onMouseMove={onMouseMove}
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}

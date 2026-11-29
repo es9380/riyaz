@@ -5,6 +5,7 @@ export interface DayEntry {
   label: string;
   full: string;
   minutes: number;
+  tests: number;
   today: boolean;
 }
 
@@ -44,7 +45,7 @@ export default function WeekBars({ days, weekMin, delay = 0.18 }: WeekBarsProps)
 
   return (
     <motion.div
-      className="today-cell wide"
+      className="today-cell wide story-span-4"
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
@@ -53,9 +54,9 @@ export default function WeekBars({ days, weekMin, delay = 0.18 }: WeekBarsProps)
       <div className="tt-head">
         <span className="tt-total num">{active ? `${active.minutes} min` : "0 min"}</span>
         <span className="tt-when">
-          {active && !active.today
-            ? active.full || active.label
-            : `Today · ${weekMin}m this week`}
+          {active
+            ? `${active.today ? "Today" : active.full || active.label} · ${active.tests} test${active.tests === 1 ? "" : "s"}${active.today ? ` · ${weekMin}m this week` : ""}`
+            : `${weekMin}m this week`}
         </span>
       </div>
 
@@ -67,7 +68,7 @@ export default function WeekBars({ days, weekMin, delay = 0.18 }: WeekBarsProps)
               key={`${d.label}-${i}`}
               type="button"
               className={`tt-bar${i === selectedIdx ? " sel" : ""}`}
-              aria-label={`${d.full || d.label}, ${d.minutes} minutes`}
+              aria-label={`${d.full || d.label}, ${d.minutes} minutes, ${d.tests} test${d.tests === 1 ? "" : "s"}`}
               onMouseEnter={() => pickDay(i)}
               onClick={() => pickDay(i)}
               onFocus={() => pickDay(i)}

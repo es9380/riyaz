@@ -1,21 +1,16 @@
-import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { motion } from "motion/react";
-import { Icon, IconName } from "./Icon";
 
 export interface NavItem {
   to: string;
   key: string;
   label: string;
-  icon: IconName;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: "/", key: "home", label: "Home", icon: "home" },
-  { to: "/arena", key: "arena", label: "Exams", icon: "target" },
-  { to: "/studio", key: "studio", label: "Drills", icon: "keyboard" },
-  { to: "/vocab", key: "vocab", label: "Vocab", icon: "book" },
-  { to: "/progress", key: "progress", label: "Progress", icon: "chart" },
+  { to: "/", key: "home", label: "Home" },
+  { to: "/arena", key: "arena", label: "Exams" },
+  { to: "/studio", key: "studio", label: "Drills" },
+  { to: "/progress", key: "progress", label: "Results" },
 ];
 
 export function activeNavKey(pathname: string): string {
@@ -34,7 +29,7 @@ export function activeNavKey(pathname: string): string {
 }
 
 function preloadRoute(key: string) {
-  if (key === "studio" || key === "vocab") {
+  if (key === "studio") {
     import("data/warmups.js").catch(() => {});
     import("data/drills.js").catch(() => {});
   } else if (key === "arena") {
@@ -50,18 +45,15 @@ interface NavbarProps {
 export default function Navbar({ drawerOpen, onNavigate }: NavbarProps) {
   const { pathname } = useLocation();
   const activeKey = activeNavKey(pathname);
-  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
   return (
     <nav
       className={`main-nav${drawerOpen ? " open" : ""}`}
       id="mainNav"
       aria-label="Main"
-      onMouseLeave={() => setHoveredKey(null)}
     >
       {NAV_ITEMS.map((item) => {
         const isActive = item.key === activeKey;
-        const isHovered = item.key === hoveredKey && !isActive;
         return (
           <NavLink
             key={item.key}
@@ -69,39 +61,11 @@ export default function Navbar({ drawerOpen, onNavigate }: NavbarProps) {
             data-nav={item.key}
             aria-current={isActive ? "page" : undefined}
             onClick={onNavigate}
-            onMouseEnter={() => {
-              setHoveredKey(item.key);
-              preloadRoute(item.key);
-            }}
+            onMouseEnter={() => preloadRoute(item.key)}
             onFocus={() => preloadRoute(item.key)}
             className="nav-link-pill"
           >
-            {isHovered && (
-              <motion.span
-                className="nav-hover-bg"
-                layoutId="nav-hover-pill"
-                transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                aria-hidden="true"
-              />
-            )}
-            {isActive && (
-              <motion.span
-                className="nav-pill-bg"
-                layoutId="nav-active-pill"
-                transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                aria-hidden="true"
-              />
-            )}
-            <motion.span
-              className="nav-pill-inner"
-              animate={{
-                y: hoveredKey === item.key && !isActive ? -1 : 0,
-              }}
-              transition={{ type: "spring", stiffness: 460, damping: 24 }}
-            >
-              <Icon name={item.icon} size={15} className="nav-ico" />
-              <span>{item.label}</span>
-            </motion.span>
+            <span className="nav-link-inner">{item.label}</span>
           </NavLink>
         );
       })}
