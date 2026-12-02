@@ -31,7 +31,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.01em;
   margin: 0;
@@ -58,7 +58,7 @@ button {
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 piix-pal,
@@ -67,7 +67,8 @@ piix-pal canvas {
 }
 
 ::selection {
-  background: var(--accent-dim);
+  background: rgba(255, 176, 32, 0.85);
+  color: #241500;
 }
 
 .skip-link {
@@ -81,7 +82,7 @@ piix-pal canvas {
   border-radius: 0 0 var(--radius) var(--radius);
   font-weight: 600;
   text-decoration: none;
-  transition: top var(--dur) var(--ease);
+  transition: top var(--dur) var(--ease-out);
 }
 
 .skip-link:focus-visible {
@@ -492,15 +493,22 @@ piix-pal canvas {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: linear-gradient(135deg, var(--saffron), #f59e0b);
+  border-color: transparent;
+  color: #241500;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 
 .btn-primary:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  color: var(--accent-ink);
+  background: linear-gradient(135deg, var(--saffron), #f59e0b);
+  border-color: transparent;
+  color: #241500;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-quiet {
@@ -579,11 +587,11 @@ piix-pal canvas {
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
-  border: 1px solid var(--line-strong);
+  border: 0;
   border-radius: var(--radius-pill);
   padding: 3px;
   gap: 2px;
-  background: var(--bg-raise);
+  background: var(--seg-bg);
 }
 
 @media (max-width: 640px) {
@@ -606,9 +614,9 @@ piix-pal canvas {
 }
 
 .seg button[aria-pressed="true"] {
-  background: var(--surface-2);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
+  background: var(--ink);
+  color: var(--seg-active-ink);
+  box-shadow: 0 2px 8px rgba(10, 40, 32, 0.18);
 }
 
 .field {
