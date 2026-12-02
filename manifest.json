@@ -1,11 +1,11 @@
 {
-  "name": "Riyaz — Typing Practice for Government Exams",
-  "short_name": "Riyaz",
+  "name": "TypeSetu — Typing Practice for Government Exams",
+  "short_name": "TypeSetu",
   "description": "Daily typing practice for Delhi Police HCM, SSC CHSL, SSC CGL DEST and RRB NTPC.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0a0b17",
-  "theme_color": "#0a0b17",
+  "background_color": "#0A1511",
+  "theme_color": "#0A1511",
   "icons": [
     {
       "src": "icon.svg",
