@@ -1,47 +1,45 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "motion/react";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "./Navbar";
 import ThemeToggle from "./ThemeToggle";
 import QuickSettings from "./QuickSettings";
 import AmbientBackground from "./AmbientBackground";
 import { Icon } from "./Icon";
 import { setPendingStage } from "../state";
+import { useAuth } from "../cloud/auth";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, name } = useAuth();
   const isStage = pathname.startsWith("/play");
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [signOpen, setSignOpen] = useState(false);
-  const signWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setDrawerOpen(false);
-    setSignOpen(false);
     if (!isStage) {
       setPendingStage(null);
     }
   }, [pathname, isStage]);
 
   useEffect(() => {
-    const onOutside = (e: MouseEvent) => {
-      if (signOpen && signWrapRef.current && !signWrapRef.current.contains(e.target as Node)) {
-        setSignOpen(false);
-      }
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setSignOpen(false);
         setDrawerOpen(false);
       }
     };
-    document.addEventListener("click", onOutside);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("click", onOutside);
       document.removeEventListener("keydown", onKey);
     };
-  }, [signOpen]);
+  }, []);
+
+  const accountLabel = user
+    ? (name || "").trim().split(/\s+/)[0] ||
+      (user.email || "").split("@")[0] ||
+      "Account"
+    : "";
+  const accountInitial = (name || user?.email || "?").trim().charAt(0).toUpperCase();
 
   return (
     <div className="app-shell">
@@ -53,8 +51,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       <header className="site-header">
         <div className="header-in">
-          <Link className="brand" to="/" aria-label="Riyaz — home">
-            Riyaz
+          <Link className="brand" to="/" aria-label="TypeSetu — home">
+            TypeSetu
             <span className="brand-dot" aria-hidden="true">
               .
             </span>
@@ -63,43 +61,34 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Navbar drawerOpen={drawerOpen} onNavigate={() => setDrawerOpen(false)} />
 
           <div className="header-actions">
-            <div className="account-wrap" ref={signWrapRef}>
-              <button
-                className="account-btn"
-                id="signInBtn"
-                type="button"
-                aria-expanded={signOpen}
-                aria-controls="signInMenu"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDrawerOpen(false);
-                  setSignOpen((v) => !v);
-                }}
-              >
-                <Icon name="user" size={15} className="nav-ico" />
-                <span>Sign in</span>
-              </button>
-
-              <AnimatePresence>
-                {signOpen && (
-                  <motion.div
-                    className="account-pop"
-                    id="signInMenu"
-                    role="dialog"
-                    aria-label="Account status"
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.16, ease: [0.22, 0.9, 0.3, 1] }}
-                  >
-                    <p className="account-pop-title">Accounts are coming soon</p>
-                    <p className="account-pop-sub">
-                      Cloud sync and profiles are on the way. For now, all results stay saved on
-                      this device.
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+            <div className="account-wrap">
+              {user ? (
+                <button
+                  className="account-btn"
+                  id="signInBtn"
+                  type="button"
+                  aria-label={`Account — ${accountLabel}. Open menu`}
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    navigate("/menu");
+                  }}
+                >
+                  <span className="account-avatar" aria-hidden="true">
+                    {accountInitial}
+                  </span>
+                  <span>{accountLabel}</span>
+                </button>
+              ) : (
+                <Link
+                  className="account-btn"
+                  id="signInBtn"
+                  to="/signin"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <Icon name="user" size={15} className="nav-ico" />
+                  <span>Sign in</span>
+                </Link>
+              )}
             </div>
 
             <QuickSettings />
@@ -114,7 +103,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               aria-controls="mainNav"
               onClick={(e) => {
                 e.stopPropagation();
-                setSignOpen(false);
                 setDrawerOpen((v) => !v);
               }}
             >
@@ -132,11 +120,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <footer className="site-footer">
           <div className="footer-in">
             <span className="foot-brand">
-              <strong>Riyaz</strong>
+              <strong>TypeSetu</strong>
               <span>Roz ka riyaz. Pakki selection.</span>
             </span>
-            <span>All results saved locally on your device · No sign-up required</span>
+            <span>Your results stay on your device · Sign in to sync across devices</span>
           </div>
+          <div className="foot-big" aria-hidden="true">TypeSetu.</div>
         </footer>
       )}
     </div>

@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { COUNTS } from "data/counts.js";
 import { Icon } from "./Icon";
+import { visibleDrillCount } from "../lib/drills";
 
 /* Features bento — same 21st.dev "Bento Grid Features" (#26645)
    design contract as the grid it replaces: 12-column grid, mixed
@@ -43,16 +45,6 @@ function TileIllustration({ kind }: { kind: string }) {
             </span>
           ))}
           <span className="art-keys-lbl">Home-row first</span>
-        </div>
-      );
-    case "vocab":
-      return (
-        <div className="bento-art art-vocab" aria-hidden="true">
-          {["affidavit", "tribunal", "sanction", "vigilance", "grievance"].map((w, i) => (
-            <span key={w} className="art-chip" style={{ ["--d" as string]: `${i * 0.35}s` }}>
-              {w}
-            </span>
-          ))}
         </div>
       );
     case "progress":
@@ -119,21 +111,12 @@ const TILES: TileDef[] = [
     span: "bento-span-4",
     badge: "Drills",
     title: "Drills & warm-ups",
-    body: "Master weak words, warm-ups, finger patterns, and exam vocabulary.",
-    meta: `${COUNTS.drills} drills · ${COUNTS.warmups} warm-ups`,
+    body: "Master weak words, warm-ups and finger patterns.",
+    /* Filled in at render from the shared visible-drill count
+       (src/lib/drills) — COUNTS.drills includes the hidden Part 4. */
+    meta: "",
     to: "/studio",
     cta: "Open Drills",
-  },
-  {
-    kind: "vocab",
-    span: "bento-span-4",
-    badge: "Vocab",
-    badgeAlt: true,
-    title: "Vocabulary word bank",
-    body: "Most-common English words, government terms, and long-word chunks.",
-    meta: "Exam Word Bank",
-    to: "/vocab",
-    cta: "Open Vocab",
   },
   {
     kind: "progress",
@@ -150,14 +133,30 @@ const TILES: TileDef[] = [
     span: "bento-span-12",
     badge: "Private",
     title: "Your data stays on your device",
-    body: "Everything works immediately on your device, and your results, best scores and streaks save locally. No account needed — start right now as a guest.",
-    meta: "Local only · No sign-up",
+    body: "Everything works immediately on your device, and your results, best scores and streaks save locally. No account needed — start right now as a guest, and sign in to sync them across devices.",
+    meta: "Stays on your device · Sign in to sync",
     to: "/progress",
     cta: "Export a backup",
   },
 ];
 
 export default function BentoFeatures() {
+  /* Same lazily-loaded drill data + shared visibility filter Studio
+     uses, so this tile's count always matches the Studio list and the
+     mastery total. */
+  const [drillCount, setDrillCount] = useState<number | null>(null);
+  useEffect(() => {
+    let on = true;
+    import("data/drills.js")
+      .then((m) => {
+        if (on) setDrillCount(visibleDrillCount(m.DRILLS || []));
+      })
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, []);
+
   return (
     <div className="bento-wrap">
       <div className="bento-head">
@@ -169,7 +168,14 @@ export default function BentoFeatures() {
       </div>
 
       <div className="bento-grid">
-        {TILES.map((tile, idx) => (
+        {TILES.map((tile, idx) => {
+          const meta =
+            tile.kind === "drills"
+              ? drillCount !== null
+                ? `${drillCount} drills · ${COUNTS.warmups} warm-ups`
+                : ""
+              : tile.meta;
+          return (
           <motion.div
             key={tile.kind}
             className={`bento-cell ${tile.span}`}
@@ -186,14 +192,15 @@ export default function BentoFeatures() {
               <div className="bento-text">
                 <h3>{tile.title}</h3>
                 <p>{tile.body}</p>
-                <div className="bento-meta num">{tile.meta}</div>
+                <div className="bento-meta num">{meta}</div>
                 <span className="bento-go">
                   {tile.cta} <Icon name="arrowRight" size={14} />
                 </span>
               </div>
             </Link>
           </motion.div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

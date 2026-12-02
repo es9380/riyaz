@@ -23,7 +23,6 @@ export function activeNavKey(pathname: string): string {
     return "arena";
   }
   if (pathname.startsWith("/studio")) return "studio";
-  if (pathname.startsWith("/vocab")) return "vocab";
   if (pathname.startsWith("/progress")) return "progress";
   return "home";
 }
