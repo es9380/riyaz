@@ -115,97 +115,119 @@ body {
   opacity: 0.42;
 }
 
-/* ——— Header — demo (riyaz-home-v2-refined) design language ———
-   Flat translucent bar floating over the aurora: no pill container, no
-   filled active pill. Wordmark in the display face with a saffron full
-   stop; links are plain text whose only ornament is a saffron underline
-   that grows on hover and stays grown on the active item. Sign-in reads
-   as the demo's quiet outlined "guest" pill; the theme toggle is its
-   circular sibling in the same border language. */
+/* ——— Header — glass dock nav (design-system §2.1) ———
+   Floating dark-glass dock, identical in both themes: rgba green-black
+   glass, white text, pill-nav with a white active pill. The bar is the
+   fixed .site-header itself (Layout structure unchanged); mobile keeps
+   the existing drawer behaviour for the nav. */
 .site-header {
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom: 1px solid var(--line);
-  animation: header-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  height: auto;
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  display: flex;
+  justify-content: center;
+  padding: 0 10px;
+  pointer-events: none;
+  animation: dock-in 0.55s var(--ease-out) backwards;
 }
 
-@keyframes header-in {
+@keyframes dock-in {
   from {
-    transform: translateY(-100%);
     opacity: 0;
+    transform: translateY(-10px) scale(0.985);
   }
   to {
-    transform: none;
     opacity: 1;
+    transform: none;
   }
+}
+
+.header-in {
+  pointer-events: auto;
+  width: min(1220px, 100%);
+  max-width: 1220px;
+  height: auto;
+  min-height: 58px;
+  margin: 0 auto;
+  padding: 7px 8px 7px 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(10, 32, 26, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 16px 40px rgba(4, 20, 15, 0.32);
+  color: #fff;
 }
 
 .brand {
   gap: 0;
   align-items: baseline;
   font-family: var(--font-display);
-  font-size: 1.5625rem; /* demo wordmark: 25px */
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 0.0125em; /* demo: .2px at 25px */
+  letter-spacing: 0.2px;
+  color: #fff;
+  min-height: 44px;
 }
 
 .brand-dot {
-  color: var(--accent);
+  color: var(--saffron);
+}
+
+.brand-mark {
+  background: var(--saffron);
+}
+
+.brand-next {
+  color: var(--saffron);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .main-nav {
-  gap: 8px;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
   box-shadow: none;
+  margin-left: 0;
 }
 
 .main-nav a.nav-link-pill {
   position: relative;
-  padding: 9px 13px;
-  min-height: 38px;
-  border-radius: 10px;
+  padding: 8px 18px;
+  min-height: 40px;
+  border-radius: 999px;
   font-weight: 600;
-  font-size: 0.9375rem; /* demo link: 15px */
-  color: var(--ink-2);
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.85);
   background: transparent;
   box-shadow: none;
-  transition: color 0.25s var(--ease);
-}
-
-/* Saffron underline: grows from the left padding edge on hover / active. */
-.main-nav a.nav-link-pill::after {
-  content: "";
-  position: absolute;
-  left: 13px;
-  bottom: 4px;
-  height: 2px;
-  width: 0;
-  border-radius: 2px;
-  background: var(--accent);
-  transition: width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
 }
 
 .main-nav a.nav-link-pill:hover {
-  color: var(--ink);
+  color: #fff;
   background: transparent;
 }
 
-.main-nav a.nav-link-pill:hover::after {
-  width: calc(100% - 26px);
+.main-nav a.nav-link-pill:active {
+  transform: scale(0.97);
 }
 
 .main-nav a.nav-link-pill[aria-current="page"] {
-  color: var(--ink);
-  background: transparent;
-  box-shadow: none;
-}
-
-.main-nav a.nav-link-pill[aria-current="page"]::after {
-  width: calc(100% - 26px);
+  color: #17352f;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(10, 40, 32, 0.22);
 }
 
 .nav-link-inner {
@@ -214,35 +236,68 @@ body {
   align-items: center;
 }
 
-/* Sign-in: the demo bar's outlined guest pill. */
+/* Sign-in: the dock's outlined pill (demo §2.1). */
 .account-btn {
   height: auto;
-  min-height: 36px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
+  min-height: 40px;
+  padding: 8px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   background: transparent;
-  color: var(--ink-2);
-  font-size: 0.84375rem; /* demo guest pill: 13.5px */
+  color: #fff;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
 .account-btn:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
-  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.12);
 }
 
-/* Theme toggle: same quiet outline language, circular. */
-.theme-toggle {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-2);
+/* Theme + prefs + menu buttons: dock glass siblings. */
+.theme-toggle,
+.icon-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-radius: 999px;
 }
 
-.theme-toggle:hover {
-  color: var(--ink);
-  border-color: var(--line-strong);
-  background: transparent;
+.theme-toggle:hover,
+.icon-btn:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.account-pop,
+.prefs-pop {
+  background: var(--card);
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow-hover);
+}
+
+@media (max-width: 760px) {
+  .header-in {
+    border-radius: 26px;
+    padding: 8px 10px 10px 16px;
+  }
+
+  .brand {
+    font-size: 21px;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .main-nav a.nav-link-pill {
+    font-size: 13px;
+    padding: 7px 12px;
+    min-height: 36px;
+  }
 }
 
 /* ——— Shared Buttons, Sheen & Motion Segmented Controls ——— */
@@ -3179,7 +3234,6 @@ body {
 }
 .art-device-lbl { font-size: 0.75rem; color: var(--ink-2); }
 
-.art-vocab { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; }
 .art-chip {
   padding: 8px 14px; border-radius: var(--radius-pill);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
@@ -3201,4 +3255,742 @@ body {
   .hero-tagline .tag-wi { transform: none; animation: none; }
   .btn-shine-sweep::after, .shiny-text { animation: none; }
   .art-caret, .gauge-fg, .art-bars i, .art-train-dot, .art-key, .art-chip, .spark-line { animation: none; }
+}
+
+/* ——— Demo design language — final pattern layer (design-system §2) ———
+   Appended last on purpose: these rules restyle existing components to the
+   approved demo patterns without touching their layout/data logic. The
+   typing stage (stage.css + engine styles) is NOT covered here (§4.3). */
+
+/* Clearance for the floating dock (taller than the old 60px bar). */
+#view {
+  padding-top: calc(var(--header-h) + 64px);
+}
+
+@media (max-width: 760px) {
+  #view {
+    padding-top: calc(var(--header-h) + 118px);
+  }
+}
+
+/* Canopy hero (§2.2): contained canopy panel — full-bleed would require
+   restructuring #view, so the canopy lands as the demo's moment-band
+   radius (26px) panel inside the page column. */
+.hero-v2 {
+  background: var(--canopy);
+  border-radius: 26px;
+  padding: 44px 32px 40px;
+  margin-top: 4px;
+  color: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+.hero-v2::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255, 176, 32, 0.14), transparent 60%),
+    radial-gradient(760px 520px at -12% 108%, rgba(62, 178, 150, 0.14), transparent 62%);
+}
+
+.hero-v2 .hero-tagline {
+  color: #fff;
+  font-size: var(--tag-fs);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.hero-v2 .hero-sub {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.hero-v2 .hero-pill {
+  color: var(--saffron);
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-v2 .btn:not(.btn-primary) {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.hero-v2 .btn:not(.btn-primary):hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 640px) {
+  .hero-v2 {
+    padding: 34px 18px 30px;
+  }
+}
+
+/* Section heads (§2.13): demo size; serif-italic accent where markup has em. */
+.section-head h2,
+.page-head h1 {
+  font-size: clamp(27px, 3.4vw, 37px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.section-head h2 em,
+.page-head h1 em,
+.bento-head h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--saffron-deep);
+  letter-spacing: 0;
+}
+
+.page-kicker {
+  color: var(--saffron-deep);
+}
+
+/* Exam shelf cards (§2.4): card surface, 20px radius, demo shadows,
+   accent top-bar sweeping in on hover. Per-exam --acc by shelf order. */
+.exam-grid > :nth-child(1) .exam-card { --acc: #2e8c7a; }
+.exam-grid > :nth-child(2) .exam-card { --acc: #8b7fd4; }
+.exam-grid > :nth-child(3) .exam-card { --acc: #e8a33d; }
+.exam-grid > :nth-child(4) .exam-card { --acc: #7ca79b; }
+
+.exam-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 22px 22px 20px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.exam-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--acc, var(--teal));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.exam-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.exam-card:hover::before {
+  transform: scaleX(1);
+}
+
+/* Practice band / stat cards (§2.5): hairline-separated card surfaces. */
+.story-grid .today-cell,
+.next-step,
+.cal-card,
+.trend-card,
+.acc-block,
+.rev-card,
+.spec-card,
+.builder {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.delta-chip,
+.chip-delta {
+  display: inline-flex;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta-chip.good {
+  background: var(--green-tint);
+  color: var(--green);
+}
+
+.delta-chip.neutral {
+  background: var(--chip-neutral);
+  color: var(--body);
+}
+
+/* Goal track + fills (§2.8): saffron gradient on the hm0 track. */
+.mini-meter {
+  background: var(--hm0);
+  border-radius: 99px;
+}
+
+.mini-meter .fill-ok,
+.goal-fill {
+  background: linear-gradient(90deg, var(--saffron), #f59e0b);
+}
+
+/* Activity heatmap (§2.7): five-step demo ramp + saffron today outline. */
+.cal-cell {
+  background: var(--hm0);
+  border-radius: 3px;
+}
+
+.cal-cell.lvl-1 { background: var(--hm1); }
+.cal-cell.lvl-2 { background: var(--hm2); }
+.cal-cell.lvl-3 { background: var(--hm3); }
+.cal-cell.lvl-4 { background: var(--hm4); }
+
+.cal-cell.today {
+  outline: 2px solid var(--saffron);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* Bento toolkit tiles (§2.9): 18px radius, demo shadow + hover lift. */
+.bento-tile {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.bento-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* List rows pick up the reserved row-hover token. */
+.item-row:hover,
+.mock-row:hover {
+  background: var(--row-hover);
+}
+
+/* Ghost-wordmark footer (§2.12). */
+.site-footer {
+  border-top: 0;
+  margin-top: 70px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.footer-in {
+  justify-content: center;
+}
+
+.foot-big {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: clamp(52px, 12.5vw, 236px);
+  white-space: nowrap;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  opacity: 0.07;
+  margin-top: 26px;
+  padding-bottom: 0.06em;
+  user-select: none;
+  text-align: center;
+}
+/* ——— Account avatar (header, Phase 2) ——— */
+a.account-btn {
+  text-decoration: none;
+}
+
+.account-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--saffron), #f59e0b);
+  color: #241500;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ——— Sign-in ——— */
+.signin-page {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+
+.signin-hero {
+  width: 100%;
+  background: var(--canopy);
+  border-radius: 26px;
+  padding: 40px 24px 34px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.signin-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(255, 176, 32, 0.14), transparent 60%),
+    radial-gradient(760px 520px at -12% 108%, rgba(62, 178, 150, 0.14), transparent 62%);
+  pointer-events: none;
+}
+
+.signin-wordmark {
+  position: relative;
+  font-family: var(--font-head);
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #fff;
+  line-height: 1.1;
+}
+
+.signin-wordmark span {
+  color: var(--saffron);
+}
+
+.signin-tagline {
+  position: relative;
+  margin-top: 8px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.signin-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
+  padding: 26px 24px 22px;
+}
+
+.signin-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.signin-sub {
+  margin-top: 6px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.signin-seg {
+  margin-top: 18px;
+}
+
+.signin-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.form-alert {
+  background: var(--bad-dim);
+  color: var(--bad);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.form-notice {
+  background: var(--green-tint);
+  color: var(--green);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.signin-submit {
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  font-size: 15.5px;
+  font-weight: 700;
+  padding: 14px 28px;
+}
+
+.signin-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+.signin-links {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.text-btn {
+  color: var(--saffron-deep);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.text-btn:hover {
+  text-decoration: underline;
+}
+
+.signin-note-inline {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.signin-merge-note {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+  font-size: var(--fs-small);
+  color: var(--muted);
+  line-height: 1.55;
+  text-align: center;
+}
+
+.signin-home-link {
+  margin-top: 10px;
+  text-align: center;
+  font-size: var(--fs-small);
+}
+
+.signin-home-link a {
+  color: var(--muted);
+}
+
+.signin-done {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.signin-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--saffron), #f59e0b);
+  color: #241500;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+
+.signin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* ——— Menu ——— */
+.menu-page {
+  display: grid;
+  gap: 18px;
+}
+
+.menu-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
+  padding: 22px 24px;
+}
+
+.menu-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.menu-card-sub {
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.profile-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.profile-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--saffron), #f59e0b);
+  color: #241500;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.profile-main {
+  flex: 1;
+  min-width: 200px;
+}
+
+.profile-name {
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-email {
+  margin-top: 3px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.profile-sync {
+  margin-top: 3px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.profile-guest {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.profile-guest-text {
+  font-size: 15px;
+  color: var(--body);
+  line-height: 1.55;
+}
+
+.name-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.name-edit input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  min-width: 180px;
+  flex: 1;
+}
+
+.name-edit input:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.menu-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 16px;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.menu-stat {
+  padding: 20px 20px 16px;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--card);
+}
+
+.menu-stat + .menu-stat {
+  border-left: 1px solid var(--divider);
+}
+
+.menu-stat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.menu-stat-value {
+  font-family: var(--font-head);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-stat-unit {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+
+.menu-empty {
+  margin-top: 12px;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 13px 0;
+}
+
+.setting-row + .setting-row {
+  border-top: 1px solid var(--divider);
+}
+
+.setting-row:first-of-type {
+  margin-top: 6px;
+}
+
+.setting-label {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.menu-status {
+  margin-top: 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--body);
+}
+
+.menu-danger {
+  border-color: color-mix(in srgb, var(--bad) 28%, var(--card-border));
+}
+
+.btn-danger-armed {
+  background: var(--bad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.btn-danger-armed:hover {
+  border-color: transparent;
+  color: #fff;
+}
+
+.about-brand {
+  margin-top: 12px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.about-version {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+@media (max-width: 760px) {
+  .menu-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .menu-stat:nth-child(3) {
+    border-left: 0;
+  }
+
+  .menu-stat:nth-child(n + 3) {
+    border-top: 1px solid var(--divider);
+  }
+}
+
+@media (max-width: 640px) {
+  .signin-card {
+    padding: 22px 18px 20px;
+    border-radius: 24px;
+  }
+
+  .signin-hero {
+    padding: 32px 18px 28px;
+  }
+
+  .menu-card {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .profile-row {
+    gap: 12px;
+  }
 }
