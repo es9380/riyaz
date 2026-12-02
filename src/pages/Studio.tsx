@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import * as store from "core/store.js";
 import * as stats from "core/stats.js";
 import { setPendingStage } from "../state";
+import { isVisibleDrillPart, visibleDrillParts } from "../lib/drills";
 import PageHead from "../components/PageHead";
 import SegmentedControl from "../components/SegmentedControl";
 import { Icon } from "../components/Icon";
@@ -122,7 +123,7 @@ function groupLevel(items: DrillItem[], diffMap: Record<string, string>) {
   return "";
 }
 
-export default function Studio({ initialSection = "all" }: { initialSection?: "all" | "vocab" }) {
+export default function Studio({ initialSection = "all" }: { initialSection?: "all" }) {
   const navigate = useNavigate();
   const [hist] = useState<HistoryEntry[]>(() => store.history());
   const [warmups, setWarmups] = useState<WarmupSet[] | null>(null);
@@ -157,19 +158,20 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
   const bestByTest = useMemo(() => buildBestByTest(hist), [hist]);
   const revWords = weakWords.slice(0, 10);
 
+  const drillParts = drills ? visibleDrillParts(drills) : null;
   const totalDrills = useMemo(
-    () => (drills ? drills.reduce((n, p) => n + p.items.length, 0) : 0),
-    [drills]
+    () => (drillParts ? drillParts.reduce((n, p) => n + p.items.length, 0) : 0),
+    [drillParts]
   );
   const masteredCount = useMemo(
     () =>
-      drills
-        ? drills.reduce(
+      drillParts
+        ? drillParts.reduce(
             (n, p) => n + p.items.filter((d) => bestByTest[d.id]?.mastered).length,
             0
           )
         : 0,
-    [drills, bestByTest]
+    [drillParts, bestByTest]
   );
   const masteryPct = totalDrills ? Math.round((masteredCount / totalDrills) * 100) : 0;
 
@@ -202,11 +204,9 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
   };
 
   const q = query.trim().toLowerCase();
-  const forceExpand = !!q || sectionFilter === "vocab";
+  const forceExpand = !!q;
   const showWarmups = sectionFilter === "all" || sectionFilter === "warmups";
-  const showDrills =
-    sectionFilter === "all" || sectionFilter === "drills" || sectionFilter === "vocab";
-  const vocabIndex = drills ? drills.findIndex((p) => /vocab/i.test(p.part)) : -1;
+  const showDrills = sectionFilter === "all" || sectionFilter === "drills";
 
   const filteredWarmups = useMemo(() => {
     if (!warmups || !showWarmups) return [];
@@ -227,7 +227,7 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
     if (!drills || !showDrills) return [];
     return drills
       .map((part, idx) => {
-        if (sectionFilter === "vocab" && vocabIndex >= 0 && idx !== vocabIndex) return null;
+        if (!isVisibleDrillPart(part.part)) return null;
         const partMatches = !q || part.part.toLowerCase().includes(q);
         const items = part.items.filter(
           (d) => !q || partMatches || `${d.name} ${d.desc || ""}`.toLowerCase().includes(q)
@@ -236,21 +236,15 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
         return { part: part.part, idx, items };
       })
       .filter(Boolean) as Array<{ part: string; idx: number; items: DrillItem[] }>;
-  }, [drills, showDrills, sectionFilter, vocabIndex, q]);
-
-  const isVocab = initialSection === "vocab";
+  }, [drills, showDrills, sectionFilter, q]);
 
   return (
     <div className="studio-page">
       <PageHead
-        icon={isVocab ? "book" : "keyboard"}
-        kicker={isVocab ? "Exam Word Bank" : "Focused Practice"}
-        title={isVocab ? "Vocabulary Drills" : "Drills & Warm-ups"}
-        lede={
-          isVocab
-            ? "Most-common English words, government terms, and long-word chunks."
-            : "Master weak words, warm-ups, finger patterns, and exam vocabulary."
-        }
+        icon="keyboard"
+        kicker="Focused Practice"
+        title="Drills & Warm-ups"
+        lede="Master weak words, warm-ups and finger patterns."
       />
 
       {revWords.length > 0 && (
@@ -343,7 +337,6 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
               options={[
                 { id: "all", label: "All" },
                 { id: "warmups", label: `Warm-ups (${warmups.length})` },
-                { id: "vocab", label: "Vocabulary" },
                 { id: "drills", label: `Drills (${totalDrills})` },
               ]}
               value={sectionFilter}
@@ -356,7 +349,7 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search drills, sets or vocab…"
+              placeholder="Search drills or sets…"
               aria-label="Search warm-ups or drills"
             />
           </div>
@@ -492,7 +485,7 @@ export default function Studio({ initialSection = "all" }: { initialSection?: "a
               <div className="section-head">
                 <h2 id="drillH">
                   <Icon name="keyboard" size={18} />{" "}
-                  {sectionFilter === "vocab" ? "Vocabulary Drills" : "Skill Drills"}
+                  Skill Drills
                 </h2>
                 <span className="aside">
                   {filteredDrills.reduce((n, p) => n + p.items.length, 0)} drills · 5 min each

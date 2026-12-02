@@ -7,6 +7,8 @@ import { esc, fmtDate, qwertyHeatmapHtml } from "core/util.js";
 import PageHead from "../components/PageHead";
 import SegmentedControl from "../components/SegmentedControl";
 import { Icon } from "../components/Icon";
+import { parseAnyBackup } from "../cloud/backupCompat";
+import { saveProfile, saveLessons, saveDrillsDone } from "../cloud/stores";
 
 interface HistoryEntry {
   id: string;
@@ -407,8 +409,22 @@ export default function Progress() {
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result || ""));
-        const res = store.importBackup(parsed);
+        const parsedJson = JSON.parse(String(reader.result || ""));
+        const parsed = parseAnyBackup(parsedJson);
+        if (!parsed.ok) {
+          setStatusMsg("That file is not valid TypeSetu JSON.");
+          return;
+        }
+        if (parsed.kind === "old") {
+          const res = store.importBackup({ version: 1, history: parsed.history });
+          if (parsed.lessonBest) saveLessons(parsed.lessonBest);
+          if (parsed.drillsDone) saveDrillsDone(parsed.drillsDone);
+          if (parsed.profileName) saveProfile({ name: parsed.profileName });
+          setStatusMsg(`Imported ${res.importedCount ?? 0} result(s).`);
+          reloadHist();
+          return;
+        }
+        const res = store.importBackup(parsed.data);
         if (!res.ok) {
           setStatusMsg(res.reason || "Could not import backup.");
           return;
@@ -416,7 +432,7 @@ export default function Progress() {
         setStatusMsg(`Imported ${res.importedCount ?? 0} result(s).`);
         reloadHist();
       } catch {
-        setStatusMsg("That file is not valid Riyaz JSON.");
+        setStatusMsg("That file is not valid TypeSetu JSON.");
       }
     };
     reader.readAsText(file);
@@ -428,7 +444,7 @@ export default function Progress() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `riyaz-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `typesetu-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
     setStatusMsg("Backup exported to your downloads folder.");

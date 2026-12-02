@@ -164,8 +164,8 @@ function getNextRecommendation(hist: HistoryEntry[], examId: string) {
 
 const FAQ_ITEMS = [
   {
-    q: "Is Riyaz really free?",
-    a: "Yes. Core practice is completely free — full-length mocks, drills and vocabulary for every exam. Start right now as a guest: no sign-up, no payment.",
+    q: "Is TypeSetu really free?",
+    a: "Yes. Core practice is completely free — full-length mocks and drills for every exam. Start right now as a guest: no sign-up, no payment.",
   },
   {
     q: "How is my score calculated?",
@@ -173,11 +173,11 @@ const FAQ_ITEMS = [
   },
   {
     q: "Which exams are covered?",
-    a: "Delhi Police HCM typing is the flagship. Riyaz also covers SSC CHSL, SSC CGL DEST and RRB NTPC typing tests, plus focused drills and vocabulary — each hub follows its own official pattern, timing and marking.",
+    a: "Delhi Police HCM typing is the flagship. TypeSetu also covers SSC CHSL, SSC CGL DEST and RRB NTPC typing tests, plus focused drills — each hub follows its own official pattern, timing and marking.",
   },
   {
     q: "Do I need an account?",
-    a: "No. Everything works immediately on your device, and your results, best scores and streaks save locally. Cloud sync is coming soon.",
+    a: "No. Everything works immediately on your device, and your results, best scores and streaks save locally. Sign in only if you want them synced across your devices.",
   },
 ];
 
