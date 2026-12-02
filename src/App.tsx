@@ -7,24 +7,30 @@ import Hub from "./pages/Hub";
 import Studio from "./pages/Studio";
 import Progress from "./pages/Progress";
 import Stage from "./pages/Stage";
+import SignIn from "./pages/SignIn";
+import Menu from "./pages/Menu";
+import { AuthProvider } from "./cloud/auth";
 
 export default function App() {
   return (
     <HashRouter>
-      <Layout>
-        <PageTransition>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/arena" element={<Arena />} />
-            <Route path="/hub/:examId" element={<Hub />} />
-            <Route path="/studio" element={<Studio initialSection="all" />} />
-            <Route path="/vocab" element={<Studio initialSection="vocab" />} />
-            <Route path="/progress" element={<Progress />} />
-            <Route path="/play/:slug" element={<Stage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </PageTransition>
-      </Layout>
+      <AuthProvider>
+        <Layout>
+          <PageTransition>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/arena" element={<Arena />} />
+              <Route path="/hub/:examId" element={<Hub />} />
+              <Route path="/studio" element={<Studio initialSection="all" />} />
+              <Route path="/progress" element={<Progress />} />
+              <Route path="/play/:slug" element={<Stage />} />
+              <Route path="/signin" element={<SignIn />} />
+              <Route path="/menu" element={<Menu />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </PageTransition>
+        </Layout>
+      </AuthProvider>
     </HashRouter>
   );
 }
